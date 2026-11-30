@@ -2,6 +2,7 @@ Fonts used for the game titles on this page.
 
 3270.woff2: subset of IBM 3270 (COLLAPSE MACHINE, COLLAPSE MACHINE 2D).
 liberation.woff2: subset of Liberation Sans (RISING BONEvR).
+museo.woff2: subset of MuseoModerno ExtraBold (Ball-Aqua). Copyright 2020 The MuseoModerno Project Authors (https://github.com/Omnibus-Type/MuseoModerno), SIL Open Font License 1.1, full text below.
 whomers-*.png: drawn with Unispace Bold by Typodermic (images only, no font file served).
 mwt-*.png: drawn with the menu font of Need for Speed: Most Wanted (2005) (images only).
 

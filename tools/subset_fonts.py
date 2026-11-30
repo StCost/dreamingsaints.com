@@ -15,6 +15,7 @@ SRC = r"C:/Users/taisi/dev/bot-inbox/fonts"
 FONTS = {
     "3270": SRC + "/COLLAPSE MACHINE/3270-Regular.otf",          # IBM 3270: COLLAPSE MACHINE, COLLAPSE MACHINE 2D (BSD-3-Clause)
     "liberation": SRC + "/RISING BONEvR/LiberationSans.ttf",     # Liberation Sans: RISING BONEvR UI (SIL OFL 1.1)
+    "museo": r"D:/UNITY_PROJECTS/ball-aqua/Assets/Fonts/MuseoModerno-ExtraBold.ttf",  # MuseoModerno ExtraBold: Ball-Aqua (SIL OFL 1.1)
 }
 
 page = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()

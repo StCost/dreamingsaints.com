@@ -133,6 +133,9 @@ h3 { margin: 0 0 2px; font: 600 28px/1.1 var(--display); color: var(--ink); }
 @font-face { font-family: "GLiberation"; src: url("media/fonts/liberation.woff2") format("woff2"); font-display: swap; }
 [data-font="3270"] h3 { font: 400 30px/1.1 "G3270", var(--display); letter-spacing: .02em; }
 [data-font="3270"] .tag { font: 400 18px "G3270", var(--display); }
+@font-face { font-family: "GMuseo"; src: url("media/fonts/museo.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+[data-font="museo"] h3 { font: 800 29px/1.1 "GMuseo", var(--display); }
+[data-font="museo"] .tag { font: 800 15px "GMuseo", var(--display); letter-spacing: .02em; }
 [data-font="liberation"] h3 { font: 700 27px/1.1 "GLiberation", var(--display); }
 [data-font="liberation"] .tag { font: italic 400 17px "GLiberation", var(--display); }
 h3.img { line-height: 0; margin-bottom: 8px; }
