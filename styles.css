@@ -33,23 +33,10 @@ a:hover { color: #fff; }
 #cosmos { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
 main, .foot { position: relative; z-index: 2; }
 
-/* nav */
-.nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 14px clamp(16px, 4vw, 48px);
-  background: rgba(3, 7, 24, .82); border-bottom: 1px solid var(--line);
-}
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font: 600 20px var(--display); letter-spacing: .08em; text-transform: uppercase; }
-.brand img { border-radius: 50%; }
-.nav nav { display: flex; gap: clamp(12px, 2.5vw, 32px); }
-.nav nav a { color: var(--mute); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
-.nav nav a:hover { color: var(--gold); }
-
 /* hero */
 .hero {
   position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 120px 16px 80px;
+  text-align: center; padding: 48px 16px;
 }
 .kicker { color: var(--gold); letter-spacing: .4em; text-transform: uppercase; font-size: 12px; margin: 0 0 18px; }
 .kicker .star { margin: 0 .7em; }

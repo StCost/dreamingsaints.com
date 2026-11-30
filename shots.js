@@ -41,4 +41,10 @@ for (const box of document.querySelectorAll(".shots")) {
     lines.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === i));
   }
   lines.firstChild.classList.add("on");
+
+  // a card with its own page: clicking the picture (not the carousel controls) opens it
+  if (box.dataset.href) {
+    img.style.cursor = "pointer";
+    img.addEventListener("click", () => { location.href = box.dataset.href; });
+  }
 }
