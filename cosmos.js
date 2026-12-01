@@ -316,6 +316,7 @@ const mouse = new THREE.Vector2(), mouseEase = new THREE.Vector2();
 const cursor = new THREE.Vector2(9, 9), cursorEase = new THREE.Vector2(9, 9);
 let pushOn = 0;
 const onPointer = (e) => {
+  if (!cursorFx()) return;                // no cursor effects with reduced motion, on touch screens or weak machines
   mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   if (!pushOn) cursorEase.copy(mouse);   // first contact: start right there
   cursor.copy(mouse); pushOn = 1;        // a touch stays as the last spot
@@ -389,8 +390,10 @@ const QKEY = "ds-quality";
 const coarse = matchMedia("(pointer: coarse)").matches;
 let level = coarse ? 2 : 0, locked = false;
 try { const q = JSON.parse(localStorage.getItem(QKEY)); if (q && q.level >= 0 && q.level < LEVELS.length) ({ level, locked } = q); } catch {}
+function cursorFx() { return !still && !coarse && level < 3; }
 function applyQuality() {
   const q = LEVELS[level];
+  if (!cursorFx()) { mouse.set(0, 0); cursor.set(9, 9); pushOn = 0; }
   renderer.setPixelRatio(q.px);
   sky.material.uniforms.uOct.value = q.oct;
   dots.geometry.setDrawRange(0, Math.round(6500 * q.dots));
