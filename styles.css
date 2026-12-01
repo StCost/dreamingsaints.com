@@ -162,3 +162,10 @@ h3.img { line-height: 0; margin-bottom: 8px; }
   html { scroll-behavior: auto; }
   .scroll-hint span { animation: none; }
 }
+
+/* cursors: gold star, a sparkle on anything clickable (mouse only) */
+@media (pointer: fine) {
+  html { cursor: url("media/cursors/star.svg") 14 14, auto; }
+  a, button, summary, label, select, [role="button"], .shots[data-href] img { cursor: url("media/cursors/sparkle.svg") 14 14, pointer !important; }
+  input, textarea { cursor: text; }
+}
