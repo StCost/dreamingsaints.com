@@ -33,7 +33,7 @@ const sky = new THREE.Mesh(
     depthTest: false,
     uniforms: {
       uTime: { value: 0 }, uScroll: { value: 0 }, uEnd: { value: 9 }, uAspect: { value: 1 },
-      uMouse: { value: new THREE.Vector2() },
+      uMouse: { value: new THREE.Vector2() }, uOct: { value: 5 },
     },
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }",
     fragmentShader: /* glsl */ `
@@ -41,12 +41,14 @@ const sky = new THREE.Mesh(
       varying vec2 vUv;
       uniform float uTime, uScroll, uEnd, uAspect;
       uniform vec2 uMouse;
-      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      uniform int uOct;
+      // no sin(): the sin hash turns blocky on phone GPUs with weak float precision
+      float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
       float noise(vec2 p){
         vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
         return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
       }
-      float fbm(vec2 p){ float v = 0., a = .5; for(int i=0;i<5;i++){ v += a*noise(p); p = p*2.03 + 17.1; a *= .5; } return v; }
+      float fbm(vec2 p){ float v = 0., a = .5; for(int i=0;i<5;i++){ if(i >= uOct) break; v += a*noise(p); p = p*2.03 + 17.1; a *= .5; } return v; }
 
       void main(){
         vec2 p = (vUv - .5) * vec2(uAspect, 1.) * 2.;
@@ -317,7 +319,7 @@ const onPointer = (e) => {
   mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   if (!pushOn) cursorEase.copy(mouse);   // first contact: start right there
   cursor.copy(mouse); pushOn = 1;        // a touch stays as the last spot
-  if (still) frame();
+  if (still) redraw();
 };
 addEventListener("pointermove", onPointer, { passive: true });
 addEventListener("pointerdown", onPointer, { passive: true });
@@ -373,13 +375,90 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 
+/* ---------- quality: start by device, then step down while the frame rate stays low ---------- */
+// px: render resolution, oct: noise octaves in the sky, dots/motes: share of particles drawn, haze: soft glow around the ring
+const DPR = devicePixelRatio || 1;
+const LEVELS = [
+  { px: Math.min(DPR, 1.75), oct: 5, dots: 1, motes: 1, haze: true },
+  { px: Math.min(DPR, 1.25), oct: 5, dots: 1, motes: 1, haze: true },
+  { px: Math.min(DPR, 1), oct: 4, dots: 0.6, motes: 0.6, haze: true },
+  { px: Math.min(DPR, 0.75), oct: 4, dots: 0.4, motes: 0.4, haze: false },
+  { px: Math.min(DPR, 0.5), oct: 3, dots: 0.3, motes: 0.3, haze: false },
+];
+const QKEY = "ds-quality";
+const coarse = matchMedia("(pointer: coarse)").matches;
+let level = coarse ? 2 : 0, locked = false;
+try { const q = JSON.parse(localStorage.getItem(QKEY)); if (q && q.level >= 0 && q.level < LEVELS.length) ({ level, locked } = q); } catch {}
+function applyQuality() {
+  const q = LEVELS[level];
+  renderer.setPixelRatio(q.px);
+  sky.material.uniforms.uOct.value = q.oct;
+  dots.geometry.setDrawRange(0, Math.round(6500 * q.dots));
+  motes.geometry.setDrawRange(0, Math.round(700 * q.motes));
+  halo.children[0].geometry.setDrawRange(0, q.haze ? 4200 : 3000); // the first 3000 points are the ring band
+  resize();
+}
+applyQuality();
+
+// Frame rate over 2 s windows. Below 45 fps: one level down. If that brought nothing,
+// the screen is capped (battery saver at 30 Hz), not overloaded: go back up and stop adjusting.
+let winStart = 0, winFrames = 0, prevFps = 0, fps = 0, warm = 0;
+function measure(now) {
+  if (!winStart) { winStart = now; winFrames = 0; return; }
+  winFrames++;
+  const span = now - winStart;
+  if (span < 2000) return;
+  fps = (winFrames * 1000) / span;
+  winStart = now; winFrames = 0;
+  if (warm++ < 1 || locked) return;          // skip the first window (loading)
+  const was = level;
+  if (prevFps && fps < prevFps * 1.1 && fps < 45) {
+    level--; locked = true;                  // stepping down did not help
+  } else if (fps < 45 && level < LEVELS.length - 1) {
+    prevFps = fps; level++;
+  } else {
+    if (fps >= 45) locked = true;
+    prevFps = 0;
+  }
+  if (level !== was) applyQuality();
+  try { localStorage.setItem(QKEY, JSON.stringify({ level, locked })); } catch {}
+}
+
+/* ---------- ?perf: frame rate, quality and page timings on screen ---------- */
+let firstFrame = 0;
+if (/[?&]perf\b/.test(location.search)) {
+  const box = document.createElement("pre");
+  box.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:6px 8px;font:12px/1.35 monospace;color:#fff;background:rgba(0,0,0,.7);pointer-events:none";
+  document.body.append(box);
+  const ms = (v) => (v ? Math.round(v) + " ms" : "-");
+  let fcp = 0, lcp = 0;
+  try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === "first-contentful-paint") fcp = e.startTime; }).observe({ type: "paint", buffered: true }); } catch {}
+  try { new PerformanceObserver((l) => { const e = l.getEntries(); lcp = e[e.length - 1].startTime; }).observe({ type: "largest-contentful-paint", buffered: true }); } catch {}
+  const show = () => {
+    const n = performance.getEntriesByType("navigation")[0] || {};
+    box.textContent = [
+      `fps ${fps ? fps.toFixed(0) : "…"}${still ? " (reduced motion: draws on touch only)" : ""}`,
+      `quality ${level}/${LEVELS.length - 1}${locked ? " fixed" : ""}  px ${renderer.getPixelRatio()}  ${canvas.width}x${canvas.height}`,
+      `server ${ms(n.responseStart)}  first paint ${ms(fcp)}  largest ${ms(lcp)}`,
+      `page ready ${ms(n.domContentLoadedEventEnd)}  loaded ${ms(n.loadEventEnd)}  sky ${ms(firstFrame)}`,
+      `reset quality: ?perf&reset`,
+    ].join("\n");
+  };
+  if (/[?&]reset\b/.test(location.search)) { try { localStorage.removeItem(QKEY); } catch {} }
+  setInterval(show, 500); show();
+}
+
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
 let t = 0;
-function frame() {
+let pending = 0;
+function redraw() { if (!pending) pending = requestAnimationFrame(() => { pending = 0; frame(); }); }
+function frame(now) {
+  if (!firstFrame) firstFrame = performance.now();
+  if (now && !still) measure(now);
   const dt = Math.min(clock.getDelta(), 0.05);
   t += dt;
-  mouseEase.lerp(mouse, 0.04);
+  if (still) mouseEase.copy(mouse); else mouseEase.lerp(mouse, 0.04);
   cursorEase.lerp(cursor, still ? 1 : 0.18);
   push.uCursor.value.copy(cursorEase);
   push.uPush.value += (pushOn - push.uPush.value) * (still ? 1 : 0.06);
@@ -420,12 +499,12 @@ function frame() {
 
 if (still) {
   frame();
-  addEventListener("resize", frame);
-  addEventListener("scroll", frame, { passive: true });
+  addEventListener("resize", redraw);
+  addEventListener("scroll", redraw, { passive: true });
 } else {
   renderer.setAnimationLoop(frame);
   document.addEventListener("visibilitychange", () => {
     renderer.setAnimationLoop(document.hidden ? null : frame);
-    clock.getDelta();
+    clock.getDelta(); winStart = 0;          // don't count the time spent hidden
   });
 }
