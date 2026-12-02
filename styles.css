@@ -184,21 +184,6 @@ h3.img { line-height: 0; margin-bottom: 8px; }
 /* games, then mods right under them */
 .games.mods { padding-top: 0; }
 
-/* StCost's take on a project: a card that rises over the picture on hover or focus */
-.card { position: relative; }
-.take {
-  position: absolute; z-index: 3; left: 14px; right: 14px; top: 14px; padding: 16px 18px 18px;
-  border: 1px solid var(--gold); border-radius: var(--r); background: rgba(5, 9, 30, .96);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, .55); font-size: 14px; line-height: 1.55; color: var(--ink);
-  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .22s, transform .22s;
-}
-.take b { display: block; margin-bottom: 6px; font: 500 11px var(--body); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
-.take b::before { content: "\2726  "; }
-.card:hover .take, .card:focus-within .take { opacity: 1; transform: none; }
-@media (hover: none) {   /* phones: the take sits in the card as a quote */
-  .take { position: static; opacity: 1; transform: none; margin: 0 0 14px; padding: 12px 14px; box-shadow: none; border-color: var(--line); border-left: 2px solid var(--gold); background: rgba(244, 213, 141, .05); }
-}
-
 /* designed tooltips */
 [data-tip] { position: relative; }
 [data-tip]:hover::after, [data-tip]:focus-visible::after {
