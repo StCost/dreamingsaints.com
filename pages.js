@@ -47,10 +47,16 @@ if (links.length) {
   });
 }
 
-// team page: picks show their note on tap (touch screens have no hover)
-for (const d of document.querySelectorAll(".pick[data-note]")) {
-  d.addEventListener("click", (e) => {
-    if (e.target.closest("a")) return;
-    d.classList.toggle("open");
+// team page: on touch screens the first tap on a favourite shows its name and note; the next tap opens the link
+const touch = matchMedia("(hover: none)");
+for (const li of document.querySelectorAll(".pick")) {
+  li.querySelector("a").addEventListener("click", (e) => {
+    if (!touch.matches || li.classList.contains("open")) return;
+    e.preventDefault();
+    document.querySelectorAll(".pick.open").forEach((o) => o.classList.remove("open"));
+    li.classList.add("open");
   });
 }
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".pick")) document.querySelectorAll(".pick.open").forEach((o) => o.classList.remove("open"));
+});

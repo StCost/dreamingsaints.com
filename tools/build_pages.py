@@ -427,15 +427,17 @@ def local(u):
 
 
 def pick(it, who):
+    """a favourite: just its picture; the name, and the member's own note if any, show on hover or tap"""
     url = our_page(it.get("url")) or clean(it.get("url", ""))
-    img = local(it.get("img") or it.get("art") or "")
+    art = it.get("art") or ""
+    src = art if "steamstatic" in art and "/apps/" in art else (it.get("img") or art)   # Steam games: the wide header, logo uncropped
+    name = it.get("title") or it["label"]
     says = clean(it.get("says", ""))
-    desc = clean(it.get("desc", ""))
-    meta = " · ".join(x for x in (it.get("date", ""),) if x)
-    note = f'<p class="note"><b>{E(who)} says</b> {E(says)}</p>' if says else ""
-    return (f'<li class="pick{" has-note" if says else ""}"{" data-note" if says else ""} title="{E(desc)}">'
-            f'<img src="{E(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">'
-            f'<span class="t"><a href="{E(url)}">{E(it.get("title") or it["label"])}</a>{f"<small>{E(meta)}</small>" if meta else ""}</span>{note}</li>')
+    icon = any(k in src for k in ("simpleicons", "favicon", ".ico", "logo", ".svg"))
+    note = f'<span class="say"><b>{E(who)} says</b> {E(says)}</span>' if says else ""
+    cls = "pick" + (" has-note" if says else "") + (" icon" if icon else "")
+    return (f'<li class="{cls}"><a href="{E(url)}"><img src="{E(local(src))}" alt="{E(name)}" loading="lazy" referrerpolicy="no-referrer"></a>'
+            f'<span class="pop"><a href="{E(url)}">{E(name)}</a>{note}</span></li>')
 
 
 def person(p):
@@ -459,7 +461,7 @@ def person(p):
     for key, title in (("Games", "Games"), ("Music", "Music"), ("Movies/series/cartoons", "Movies, series, cartoons"), ("Tools", "Tools")):
         s = secs.get(key)
         if s and s["items"]:
-            grids += f'<details class="grid-sec"{" open" if key in ("Games", "Tools") else ""}><summary><h3>{E(title)}</h3><span>{len(s["items"])}</span></summary><ul class="picks">{"".join(pick(i, who) for i in s["items"])}</ul></details>'
+            grids += f'<details class="grid-sec"{" open" if key in ("Games", "Tools") else ""}><summary><h3>{E(title)}</h3><span>{len(s["items"])}</span></summary><ul class="picks k-{key.split("/")[0].lower()}">{"".join(pick(i, who) for i in s["items"])}</ul></details>'
     return f"""<article class="person" id="{E(p["id"])}">
   <header class="who"><span class="ava"><img src="{E(local(p["avatar"]))}" alt="{E(who)}" referrerpolicy="no-referrer">{frame}</span>
     <div><h2><a href="#{E(p["id"])}">{E(who)}</a></h2><ul class="roles">{roles}</ul>{f'<p class="links">{links}</p>' if links else ""}</div></header>

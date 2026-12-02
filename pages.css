@@ -228,16 +228,29 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
 .swatch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
 .swatch i { width: 18px; height: 18px; border: 1px solid #fff5; border-radius: 2px; }
 .tops { margin-bottom: 18px; }
-.picks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.picks.small { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); margin-top: 10px; }
-.pick { position: relative; display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: var(--r); background: rgba(3, 7, 24, .5); }
-.pick > img { width: 64px; height: 48px; object-fit: cover; border-radius: 2px; background: #0b1230; }
-.pick .t a { color: var(--ink); font-size: 14px; font-weight: 400; line-height: 1.3; display: block; }
-.pick .t small { color: var(--mute); font-size: 11.5px; }
-.pick.has-note { grid-column: span 2; cursor: pointer; }
-.pick.has-note::after { content: "“"; position: absolute; right: 10px; top: 2px; font: 600 30px var(--hfont); color: var(--acc); }
-.pick .note { grid-column: 1 / -1; margin: 0; font-size: 14px; color: #d6dcf6; }
-.pick .note b { color: var(--acc); font-weight: 600; margin-right: 4px; }
+.picks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.picks.small { margin-top: 10px; }
+.pick { position: relative; }
+.pick > a { display: block; aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: #0b1230; }
+.pick > a img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.pick.icon > a img { object-fit: contain; padding: 18%; }
+.picks.k-games { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.picks.k-games .pick > a { aspect-ratio: 460 / 215; }
+.picks.k-music { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.picks.k-music .pick > a { aspect-ratio: 16 / 9; }
+.picks.k-movies { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.picks.k-movies .pick > a { aspect-ratio: 2 / 3; }
+.picks.k-tools, .picks.small { grid-template-columns: repeat(auto-fill, minmax(64px, 72px)); }
+.picks.k-tools .pick > a { aspect-ratio: 1; }
+.pick:hover > a, .pick.open > a { border-color: var(--acc); }
+.pick:hover > a img { transform: scale(1.06); }
+.pick.has-note::after { content: "“"; position: absolute; right: 4px; top: -6px; font: 600 26px var(--hfont); color: var(--acc); text-shadow: 0 1px 4px #000; pointer-events: none; }
+.pick .pop { display: none; position: absolute; z-index: 5; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); width: max-content; max-width: min(320px, 80vw);
+  padding: 8px 12px; background: #0b1230; border: 1px solid var(--acc); border-radius: var(--r); box-shadow: 0 8px 24px rgba(0, 0, 0, .6); font-size: 13.5px; line-height: 1.45; }
+.pick .pop a { color: var(--ink); font-weight: 600; }
+.pick .say { display: block; margin-top: 4px; color: #d6dcf6; }
+.pick .say b { color: var(--acc); font-weight: 600; margin-right: 3px; }
+.pick:hover .pop, .pick:focus-within .pop, .pick.open .pop { display: block; }
 .grid-sec { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
 .grid-sec summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; }
 .grid-sec summary::-webkit-details-marker { display: none; }
@@ -252,6 +265,8 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
 .person.extra .who { margin-bottom: 14px; }
 @media (max-width: 620px) {
   .who { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .pick.has-note { grid-column: auto; }
-  .picks { grid-template-columns: 1fr; }
+  .picks { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+  .picks.k-games { grid-template-columns: repeat(3, 1fr); }
+  .picks.k-music { grid-template-columns: repeat(3, 1fr); }
+  .picks.k-movies { grid-template-columns: repeat(4, 1fr); }
 }
