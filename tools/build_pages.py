@@ -223,7 +223,7 @@ GAMES = [
                            ("SolidOS", SOLIDOS, "The game's terminal in your browser"), ("What's in the game", SOLIDOS + "?window=changelog-content", "")]),
       ("Channels", [("YouTube", "https://www.youtube.com/@COLLAPSEMACHINE", ""), ("Reddit", "https://www.reddit.com/r/COLLAPSEMACHINE", ""),
                     ("Instagram", "https://www.instagram.com/collapsemachine", ""), ("Bluesky", "https://bsky.app/profile/collapsemachine.bsky.social", ""),
-                    ("Unity forum", "https://discussions.unity.com/t/collapse-machine-a-tesla-punk-co-op-open-world-imm-sim-sci-fi-sandbox/1586558/5", "")]),
+                    ("Forum thread", "https://discussions.unity.com/t/collapse-machine-a-tesla-punk-co-op-open-world-imm-sim-sci-fi-sandbox/1586558/5", "")]),
       ("Sound", [("Cargo Convoy", "https://soundcloud.com/stgrikus/cargo-convoy", "Soundtrack by StGrikus"),
                  ("Sector Vector", "https://www.youtube.com/shorts/KNygG5mx61U", "Demo track"),
                  ("Recording the flare gun", "https://youtube.com/shorts/epDMlQNBiwY", ""),
@@ -234,7 +234,7 @@ GAMES = [
            post(53, "Gameplay inspirations"), post(46, "COLLAPSE MACHINE is sci-fi Valheim"),
            ("·", "Inter-Galactic Mass-Transit manual", BLOG + SLUGS["transit"] + "/"),
            post(5, "Networked physics objects"), post(7, "Inventory icons on the fly"), post(9, "Spawning characters"),
-           post(10, "The lightning barrel"), post(51, "Wheel trails"), post(103, "Mirror vs other Unity networking"),
+           post(10, "The lightning barrel"), post(51, "Wheel trails"), post(103, "Picking a networking library"),
            post(63, "From the sound designer")],
   ),
   dict(
@@ -297,13 +297,13 @@ GAMES = [
       ("Channels", [("YouTube", "https://www.youtube.com/@DreamingSaints", ""), ("TikTok", "https://www.tiktok.com/@dreamingsaints", ""),
                     ("X", "https://x.com/DreamingSaints", ""), ("Instagram", "https://www.instagram.com/ball.aqua/", ""),
                     ("Bluesky", "https://bsky.app/profile/collapsemachine.bsky.social", ""),
-                    ("Unity forum", "https://discussions.unity.com/t/ball-aqua-multiplayer-tropical-ball-rolling-platforming/1734009", "")]),
+                    ("Forum thread", "https://discussions.unity.com/t/ball-aqua-multiplayer-tropical-ball-rolling-platforming/1734009", "")]),
       ("Music", [("Digital Serenity", "https://soundcloud.com/stgrikus/digital-serenity", "By StGrikus"),
                  ("Alezya – Dream Island", "https://www.youtube.com/watch?v=3R6beuJQkxM", "Where it started")]),
     ],
     posts=[post(101, "What Ball-Aqua is"), post(96, "Press kit"), post(118, "Then and now"),
            post(110, "Kind reviews"), post(111, "Hard reviews and what we learned"), post(134, "Creators play Ball-Aqua"),
-           post(95, "Workshop and credits"), post(94, "Dandelions and the Shatter level"), post(103, "Mirror vs other Unity networking")],
+           post(95, "Workshop and credits"), post(94, "Dandelions and the Shatter level"), post(103, "Picking a networking library")],
   ),
   dict(
     slug="whomers-ate-my-lawn", theme="t-whom", name="Whomers Ate My Lawn!", logo="logo.jpg", shots=6,
@@ -338,7 +338,7 @@ GAMES = [
       ("Who were you?", "You don't remember. The higher you climb, the more you find out."),
     ],
     says=[(["Making VR physics like BONEWORKS was hard, and I learned a lot of math. The physics is clunky, but climbing was fun when it worked.",
-            "My first real C# game. StTaya made her first 3D models for it. One day we'll come back to it."], "StCost")],
+            "My first real game. StTaya made her first 3D models for it. One day we'll come back to it."], "StCost")],
     facts=[("Status", "Free demo"), ("Players", "Solo"), ("Platform", "SteamVR")],
     tags=["VR", "Physics", "Puzzle Platformer", "Climbing", "Dark Humor", "Surreal"],
     links=[("Play", [("Steam", STEAM(1775350), "Free demo"), ("Discord", DISCORD, "")])],
@@ -394,8 +394,8 @@ def inline(parts):
             out += E(p)
             continue
         url = clean(p.get("url", ""))
-        if url.startswith("#"):
-            out += f'<a href="{E(url)}">{E(p["label"])}</a>'
+        if url.startswith("#"):   # another member of the team: their own page
+            out += f'<a href="/team/{E(url[1:])}/">{E(p["label"])}</a>'
             continue
         url = our_page(url) or url
         tip = clean(p.get("says") or p.get("desc") or "")
@@ -513,7 +513,7 @@ WORK = [  # newest first: (years, kind, name, details html)
     ("2021–now", "hobby", "COLLAPSE MACHINE",
      '<p>Our main game: a tesla-punk co-op open-world immersive sim. <a href="https://cm.dreamingsaints.com/">Site</a></p>'),
     ("2021", "hobby", "RISING BONEvR",
-     '<p>A physics VR climb out of hell. My first proper C# game; free demo on Steam. <a href="https://bonevr.dreamingsaints.com/">Site</a></p>'),
+     '<p>A physics VR climb out of hell. My first proper game; free demo on Steam. <a href="https://bonevr.dreamingsaints.com/">Site</a></p>'),
     ("2021", "paid", "Atlassian gadgets",
      "<p>Task-time analytics widgets: more filters, fewer clicks, clearer errors.</p><p class=stack>Atlaskit, React, Redux, VictoryCharts, TypeScript</p>"),
     ("2021", "paid", "Factory CRM",

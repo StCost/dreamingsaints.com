@@ -178,7 +178,7 @@ h3.img { line-height: 0; margin-bottom: 8px; }
 .people a:hover { border-color: var(--gold); }
 .people img { grid-row: span 2; width: 56px; height: 56px; border-radius: 2px; }
 .people b { font: 600 22px/1 var(--display); color: var(--gold); align-self: end; }
-.people span { font-size: 12.5px; color: var(--mute); align-self: start; }
+.people a span { font-size: 12.5px; color: var(--mute); align-self: start; }
 .team-strip .more { margin: 18px 0 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
 
 /* games, then mods right under them */

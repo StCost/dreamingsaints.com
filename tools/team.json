@@ -19,7 +19,7 @@
    "url": "https://store.steampowered.com/app/1775350/RISING_BONEvR/",
    "date": "demo 7 Nov 2021",
    "desc": "(First level demo available!) Physics based puzzle about climbing out of deep hell without any legs",
-   "says": "Quite a challenge to implement VR physics similar to BONEWORKS. Learned more math, vectors, matrices. Level design is terrible, physics clunky, but gameplay was fun when it works. My first proper C# game, and fiancee StTaya helped by making her first 3D models in Blender. Some day we'll continue - we learned many new lessons since then."
+   "says": "Quite a challenge to implement VR physics similar to BONEWORKS. Learned more math, vectors, matrices. Level design is terrible, physics clunky, but gameplay was fun when it works. My first proper game; fiancee StTaya made her first 3D models for it. Some day we'll continue - we learned many new lessons since then."
   },
   " ",
   "(demo 7 Nov 2021)",
@@ -1418,16 +1418,7 @@
      "label": "About",
      "notes": [
       [
-       "Technical sound designer. 2012: started learning guitar, and music and sound have absorbed me ever since. Started studying ",
-       {
-        "label": "FMOD",
-        "art": "https://www.fmod.com/favicon.ico",
-        "title": "FMOD",
-        "url": "https://www.fmod.com/",
-        "desc": "Audio middleware for games - events, mixing, and spatial sound.",
-        "says": "A convenient, flexible, and feature-rich audio engine with a lot you can do. Building sound in a game is many times easier with it than with the standard methods - speaking from working with Unity Audio."
-       },
-       " and how sound works in games in 2025. Spent too much time in ",
+       "Technical sound designer. 2012: started learning guitar, and music and sound have absorbed me ever since. Started studying how sound works in games in 2025. Spent too much time in ",
        {
         "label": "CS:GO",
         "art": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/162664aa5da85f418105350c5d67ca565f6c3713/header.jpg?t=1784564069",

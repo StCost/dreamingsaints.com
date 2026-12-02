@@ -296,7 +296,7 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
 .foot .mark .star { margin: 0 .6em; }
 [data-tip] { position: relative; }
 [data-tip]:hover::after, [data-tip]:focus-visible::after {
-  content: attr(data-tip); position: absolute; z-index: 30; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
+  content: attr(data-tip); position: absolute; z-index: 30; left: 50%; top: calc(100% + 8px); transform: translateX(calc(-50% + var(--tip-shift, 0px)));
   width: max-content; max-width: min(320px, 80vw); padding: 10px 14px; white-space: normal; text-align: left; text-transform: none; letter-spacing: 0;
   font: 400 13.5px/1.5 var(--bfont); color: var(--ink); background: color-mix(in srgb, var(--bg) 94%, #000); border: 1px solid var(--acc);
   border-radius: var(--r); box-shadow: 0 10px 28px rgba(0, 0, 0, .55); pointer-events: none; }

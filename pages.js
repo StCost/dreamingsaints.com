@@ -74,3 +74,16 @@ for (const a of document.querySelectorAll("[data-release]")) {
     })
     .catch(() => {});
 }
+
+// designed tooltips stay on screen: shift a tip sideways when it would run past an edge
+(() => {
+  const fit = (el) => requestAnimationFrame(() => {
+    el.style.setProperty("--tip-shift", "0px");
+    const w = parseFloat(getComputedStyle(el, "::after").width) || 0, r = el.getBoundingClientRect();
+    const mid = r.left + r.width / 2, vw = document.documentElement.clientWidth, pad = 8;
+    const shift = Math.max(pad - (mid - w / 2), 0) - Math.max(mid + w / 2 - (vw - pad), 0);
+    el.style.setProperty("--tip-shift", shift + "px");
+  });
+  for (const ev of ["pointerenter", "focusin", "touchstart"])
+    document.addEventListener(ev, (e) => { const el = e.target.closest && e.target.closest("[data-tip]"); if (el) fit(el); }, { capture: true, passive: true });
+})();
