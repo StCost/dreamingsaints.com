@@ -214,7 +214,8 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
 .who { display: flex; gap: 22px; align-items: center; margin-bottom: 22px; }
 .ava { position: relative; flex: 0 0 112px; width: 112px; height: 112px; }
 .ava img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ava img:first-child { inset: 12%; width: 76%; height: 76%; }
+.ava picture { display: contents; }
+.ava > img:first-child, .ava > picture:first-child img { inset: 12%; width: 76%; height: 76%; }
 .roles { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
 .roles li { padding: 2px 10px; border: 1px solid var(--line); border-radius: var(--r); font-size: 12.5px; color: var(--ink); }
 .who .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; font-size: 13px; }
@@ -311,12 +312,6 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
 .partner .rings { width: 26px; height: 16px; flex: none; background:
   radial-gradient(circle at 8px 8px, transparent 5px, var(--acc) 5.5px 7px, transparent 7.5px),
   radial-gradient(circle at 18px 8px, transparent 5px, var(--acc) 5.5px 7px, transparent 7.5px); }
-@media (min-width: 1100px) {   /* wide screens: a bar down the right edge, like the old blog */
-  .partner { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 15; flex-direction: column; gap: 8px; margin: 0;
-    padding: 16px 10px; border-radius: 14px 0 0 14px; border-right: 0; width: 92px; text-align: center; }
-  .partner span:not(.rings) { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
-  .partner img { width: 52px; height: 52px; }
-}
 
 /* ---- StCost's work: one collapsible timeline ---- */
 .work > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; cursor: pointer; list-style: none; }
@@ -383,3 +378,11 @@ body.t-neon { background-image: linear-gradient(rgba(7, 12, 16, .45), rgba(7, 12
 .t-neon .person h2 { color: var(--acc); text-shadow: 0 0 12px rgba(255, 59, 59, .8), 0 0 32px rgba(255, 59, 59, .4); letter-spacing: .06em; }
 .t-neon .person h3 { color: var(--acc2); font-family: var(--hfont); }
 .t-neon .roles li { border-color: var(--acc2); color: var(--acc2); }
+
+/* member pages: the animated Steam background behind everything, under a shade in the page's colours */
+.bgvid { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: -2; pointer-events: none; }
+.bgshade { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.t-vapor .bgshade { background: linear-gradient(rgba(27, 20, 48, .55), rgba(27, 20, 48, .78)); }
+.t-cozy .bgshade { background: linear-gradient(rgba(42, 20, 32, .5), rgba(42, 20, 32, .74)); }
+.t-neon .bgshade { background: linear-gradient(rgba(7, 12, 16, .45), rgba(7, 12, 16, .8)); }
+@media (prefers-reduced-motion: reduce) { .bgvid { display: none; } }
