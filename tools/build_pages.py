@@ -455,7 +455,17 @@ def person(p):
 PORTFOLIO = f"""<article class="person extra" id="work">
   <header class="who"><div><h2>Other work</h2><p class="muted">StCost's day job is hired web work. Games are Dreaming Saints, paid from his own wallet.</p>
   <p class="links"><a href="https://github.com/StCost">GitHub</a><a href="https://www.linkedin.com/in/stcost/">LinkedIn</a><a href="https://www.upwork.com/freelancers/~016cc48cc2ef9a2774">Upwork</a></p></div></header>
-  <div class="secs"><div class="sec"><h3>Other projects</h3><ul class="list">
+  <div class="secs"><div class="sec"><h3>Biggest project: business lending platform</h3>
+    <p><b>Senior Frontend Engineer, June 2024 – December 2026.</b> Fintech, fully remote team. The web apps of a large business lending platform:
+    borrower application, underwriting, partner, funder and an encrypted document vault, later moved to micro-frontends on a shared design system.</p>
+    <ul class="list">
+    <li>~3,300 commits across ~19 repositories, about 100 tickets, 8 portals and products.</li>
+    <li>New borrower onboarding with Plaid, Persona and DocuSign, and in-app guided tours in English and Spanish.</li>
+    <li>One sign-in experience across five apps, built as shared design-system components.</li>
+    <li>Helped move the platform to micro-frontends (Module Federation, shared SDK).</li>
+    <li>React, TypeScript, Vite, TanStack Query, Tailwind, Radix UI, Vitest, Playwright, AG Grid.</li></ul>
+    <p><a href="{BLOG}{SLUGS[125]}/">The full write-up</a></p></div>
+  <div class="sec"><h3>Other projects</h3><ul class="list">
     <li><a href="https://github.com/StCost/lifeinvader">Lifeinvader</a>: a social network for a GTA 5 role-play server. The server is gone; the code is public.</li>
     <li><a href="https://stcost.github.io/text-roleplay">TRP: Text Role Play</a>: a text adventure engine (inventory, perks, stats) on a Fallout PnP ruleset.</li>
     <li>A Mad Max survival mode for a FiveM role-play server, 32 players: loot reset weekly, cars and tuning saved on the server.</li>
