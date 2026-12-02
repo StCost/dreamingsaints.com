@@ -513,6 +513,7 @@ def person(p):
         if s and s["items"]:
             grids += f'<details class="grid-sec"{" open" if key == "Games" else ""}><summary><h3>{E(title)}</h3></summary><ul class="picks k-{key.split("/")[0].lower()}">{"".join(pick(i, who) for i in s["items"])}</ul></details>'
     return f"""<article class="person" id="{E(p["id"])}">
+  {PARTNER.get(p["id"], "")}
   <header class="who"><span class="ava">{ava}{frame}</span>
     <div><h2>{E(who)}</h2><ul class="roles">{roles}</ul>{f'<p class="links">{links}</p>' if links else ""}</div></header>
   <div class="tops"><h3>Top picks</h3><ul class="picks">{tops}</ul></div>
@@ -541,10 +542,10 @@ WORK = [  # newest first: (years, kind, name, details html)
      "<li>A vault where borrowers keep documents encrypted in the browser and share them with lenders by consent.</li>"
      "<li>The legacy borrower app and the underwriter tool kept running: AG Grid dashboards, SpreadJS, payment collection.</li></ul>"
      "<p class=stack>React, TypeScript, Vite, Module Federation, TanStack Query, Tailwind, Radix UI, i18next, Vitest, Playwright, AG Grid, GitHub Actions, AWS</p>"),
-    ("2026", "hobby", "NFS Most Wanted Together",
-     '<p>A co-op career mod for Need for Speed: Most Wanted (2005): free roam, races, Blacklist rivals and police chases with friends. <a href="https://mwt.dreamingsaints.com/">Site</a></p>'),
     ("2026", "hobby", "Total Overdose Together",
      '<p>Co-op for Total Overdose: two players in the same story, missions, enemies and cars. <a href="https://tot.dreamingsaints.com/">Site</a></p>'),
+    ("2026", "hobby", "NFS Most Wanted Together",
+     '<p>A co-op career mod for Need for Speed: Most Wanted (2005): free roam, races, Blacklist rivals and police chases with friends. <a href="https://mwt.dreamingsaints.com/">Site</a></p>'),
     ("2026", "hobby", "COLLAPSE MACHINE 2D",
      '<p>A co-op top-down convoy shooter on our own engine. <a href="https://cm2d.dreamingsaints.com/">Site</a></p>'),
     ("2026", "hobby", "Ball-Aqua",
@@ -666,7 +667,7 @@ def member_page(pid):
     out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {", ".join(p["roles"])}. Dreaming Saints.', th, 2),
            f'<body class="t-team {th}{" has-steambg" if STEAM_LOOK.get(pid, {}).get("bg") else ""}">', bgvideo(pid), bar("team"), "<main>",
            '<section class="block first"><div class="wrap">',
-           PARTNER.get(pid, ""), person(p), PORTFOLIO if pid == "stcost" else "",
+           person(p), PORTFOLIO if pid == "stcost" else "",
            f'<h2 class="also">Also in the team</h2><div class="members two">{others}</div>',
            "</div></section>", "</main>", foot(), '<script src="/pages.js" defer></script>', "</body>", "</html>"]
     return "\n".join(out)
