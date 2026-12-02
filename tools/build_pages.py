@@ -280,6 +280,20 @@ GAMES = [
         'Then I found the album <a href="https://www.youtube.com/watch?v=3R6beuJQkxM">Alezya – Dream Island</a>. That watery music made me want a tropical ball game you play with friends, with a level editor.'], "StCost"),
     ],
     extra=[
+      ("Music by", '<div class="makers">' + "".join(
+          f'<div class="maker">' + (f'<a href="{E(u)}"><img src="{E(a)}" alt="" loading="lazy" referrerpolicy="no-referrer"><b>{E(n)}</b></a>' if u else f'<span class="noava">{E(n[0])}</span><b>{E(n)}</b>')
+          + f'<span class="role">{E(r)}</span><ul>' + "".join(f'<li><a href="{E(tu)}">{E(tn)}</a></li>' if tu else f'<li>{E(tn)}</li>' for tn, tu in tr) + '</ul></div>'
+          for n, u, a, r, tr in [
+            ("StGrikus", "https://soundcloud.com/stgrikus", "https://i1.sndcdn.com/avatars-ZBrJmUUSLGKt4ygo-ryRKdA-t500x500.jpg", "Composer",
+             [("Digital Serenity", "https://soundcloud.com/stgrikus/digital-serenity"), ("Impossible Dream", "https://soundcloud.com/stgrikus/impossible-dream"), ("Dreamlike Journey", "https://soundcloud.com/stgrikus/dreamlike-journey")]),
+            ("RGS (Raunak)", "https://www.youtube.com/@raunakgujralsongs9135", "https://yt3.googleusercontent.com/P-Vtd8qEpwOKgxSU4Dxmmvac9844lUIbBiQS8O3ToTANdkxCWUQgNIh4hNuNUAtCVXB92DVHN1A=s176-c-k-c0x00ffffff-no-rj", "Music director",
+             [("Frutiger Funk", "https://www.youtube.com/watch?v=u3fi0VSUyis"), ("Live in Aqua", "https://www.youtube.com/watch?v=YvZhyCPRv3A"), ("Roll Model, with The GamingLime", "https://www.youtube.com/watch?v=i1aR18FLL_c")]),
+            ("miraduel.", "https://www.youtube.com/@Miraduel", "https://yt3.googleusercontent.com/WsUzlJ3oDpwIlEUh87SSdrw_vgJPp5Gm4PsPb0nSmfe9wyEzpllCpMwBSHmsQLfI4-4yIBHf=s176-c-k-c0x00ffffff-no-rj", "Main theme",
+             [("Ball-Aqua", "https://www.youtube.com/watch?v=v4TZpe-XU5g")]),
+            ("The GamingLime", "https://www.youtube.com/@TheGamingLime", "https://yt3.googleusercontent.com/aglRqU8kYS8hTbIt8-tWArUjqTjxHFgIwxruspPJSwaYFE5CS34Bumq5XkuxjGgR9F-nDfmmFY0=s176-c-k-c0x00ffffff-no-rj", "Composer",
+             [("Roll Model, with RGS", "https://www.youtube.com/watch?v=i1aR18FLL_c")]),
+            ("Oszlop", "", "", "Composer", [("A Bossa Nova das Bolas Redondas", "")]),
+          ]) + "</div>"),
       ("Seen by creators", '<div class="vids">' + "".join(f'<div class="vid">{yt(i, t)}<p>{t}</p></div>' for i, t in [
           ("ThKXZ1FEke0", "BVGamesCenter"), ("1fePJ59Xjzw", "chichuki"),
           ("FSZhA-9uikU", "cozy clicks"), ("GakylbZL30c", "ЮНІОРСЬКА ІГРОВА КІМНАТА"),
