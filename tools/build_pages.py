@@ -329,9 +329,7 @@ GAMES = [
             [("Ball-Aqua", "https://www.youtube.com/watch?v=v4TZpe-XU5g")]),
            ("The GamingLime", "https://www.youtube.com/@TheGamingLime", YT3("aglRqU8kYS8hTbIt8-tWArUjqTjxHFgIwxruspPJSwaYFE5CS34Bumq5XkuxjGgR9F-nDfmmFY0"), "Composer",
             [("Roll Model (feat. RGS)", "https://www.youtube.com/watch?v=i1aR18FLL_c")]),
-           ("Oszlop", "", "", "Composer", [("A Bossa Nova das Bolas Redondas", "")]),
-           ("Dreaming Saints", "https://www.youtube.com/@DreamingSaints", YT3("VRvsoqTMNeTBMzFsF0cbAN9_17Uj1ZXXIudu7QIpNGr8HpQlIDUH9-MvNWuE6amPW38WnPLT9w"), "Studio",
-            [("Minor Vapor Alarm", "")])],
+           ("Oszlop", "", "", "Composer", [("A Bossa Nova das Bolas Redondas", "")])],
     extra=[
       ("Seen by creators", '<div class="vids">' + "".join(f'<div class="vid">{yt(i, t)}<p>{t}</p></div>' for i, t in [
           ("ThKXZ1FEke0", "BVGamesCenter"), ("1fePJ59Xjzw", "chichuki"),
@@ -342,7 +340,7 @@ GAMES = [
             ("TtqNIkhEeYQ", "Party Race"), ("q2tGz_MaAeg", "The balls"), ("GJ-0QLbm35E", "Then and now"),
             ("s6cNTiVqtdE", "Shortcuts"), ("T9NxPA8DNJE", "Demo launch"), ("-A4j29srJRw", "Rolling on glass"),
             ("hcLn9CkAoVE", "The impossible jump"), ("Ldg7MMFYDAQ", "Stunts"), ("yDYauhWg0bw", "Boosting together")],
-    facts=[("Status", "Free demo out now"), ("Players", "Solo or online co-op"), ("Platform", "Windows, Steam")],
+    facts=[("Status", "Free demo out now"), ("Players", "Solo or online, up to 99 (8 tested together)"), ("Platform", "Windows, Steam")],
     tags=["3D Platformer", "Physics", "Online Co-Op", "Racing", "Level Editor", "Precision Platformer", "Collectathon", "Colorful", "Cute", "Party Game"],
     links=[
       ("Play", [("Free demo", STEAM(5011940), "Steam"), ("Full game", STEAM(4967660), "Wishlist on Steam"), ("Discord", DISCORD, "Playtests"),
@@ -351,8 +349,6 @@ GAMES = [
                     ("X", "https://x.com/DreamingSaints", ""), ("Instagram", "https://www.instagram.com/ball.aqua/", ""),
                     ("Bluesky", "https://bsky.app/profile/collapsemachine.bsky.social", ""),
                     ("Forum thread", "https://discussions.unity.com/t/ball-aqua-multiplayer-tropical-ball-rolling-platforming/1734009", "")]),
-      ("Music", [("Digital Serenity", "https://soundcloud.com/stgrikus/digital-serenity", "By StGrikus"),
-                 ("Alezya – Dream Island", "https://www.youtube.com/watch?v=3R6beuJQkxM", "Where it started")]),
     ],
     posts=[post(101, "What Ball-Aqua is"), post(96, "Press kit"), post(118, "Then and now"),
            post(110, "Kind reviews"), post(111, "Hard reviews and what we learned"), post(134, "Creators play Ball-Aqua"),

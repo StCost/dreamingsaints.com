@@ -20,8 +20,8 @@ h1, h2, h3 { font-family: var(--hfont); text-transform: var(--hcase); letter-spa
 /* top bar */
 .bar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .bar .wrap { display: flex; align-items: center; gap: 18px; min-height: 48px; }
-.bar .home { font: 600 12px var(--bfont); letter-spacing: .18em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
-.bar .home::before { content: "← "; color: var(--acc); }
+.bar .home { align-self: stretch; display: flex; align-items: center; padding: 0 14px; margin-left: -14px; font: 600 12px var(--bfont); letter-spacing: .18em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.bar .home::before { content: "←"; margin-right: .5em; color: var(--acc); }
 
 /* hero */
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
@@ -390,9 +390,9 @@ body.t-neon { background-image: linear-gradient(rgba(7, 12, 16, .45), rgba(7, 12
 .t-neon .roles li { border-color: var(--acc2); color: var(--acc2); }
 
 /* member pages: the Steam profile background as Steam shows it, at its own size, centred at the top, scrolling with the page */
-.steambg { position: absolute; top: 0; left: 0; right: 0; height: 1080px; overflow: hidden; z-index: -1; pointer-events: none;
-  background: var(--bg) no-repeat top center; }
-.steambg video { position: absolute; top: 0; left: 50%; width: 1920px; height: 1080px; transform: translateX(-50%); }
+.steambg { position: absolute; top: 0; left: 0; right: 0; height: max(1080px, 56.25vw); overflow: hidden; z-index: -1; pointer-events: none;
+  background: var(--bg) no-repeat top center / cover; }
+.steambg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .steambg::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 320px; background: linear-gradient(transparent, var(--bg)); }
 body.has-steambg { position: relative; background-image: none; background-color: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .steambg video { display: none; } }
@@ -408,3 +408,12 @@ html { -webkit-tap-highlight-color: transparent; }
 .maker b { display: block; font-size: 17px; }
 .maker .role { display: block; font-size: 13px; color: var(--mute); margin: 2px 0 8px; }
 .maker ul { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 1.6; }
+/* living background (pages.js): behind the content, never in the way */
+canvas.fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.hero .bgimg { will-change: transform; }
+/* a blur over a layer that moves every frame is re-done every frame: solid glass instead while the background lives */
+.fx-on.t-aqua .panel, .fx-on.t-aqua .says, .fx-on.t-aqua .facts, .fx-on.t-aqua .gallery a, .fx-on.t-aqua .yt, .fx-on.t-aqua .maker { backdrop-filter: none; }
+.fx-on.t-aqua .panel, .fx-on.t-aqua .says, .fx-on.t-aqua .facts { background: rgba(255, 255, 255, .86); }
+.fx-on.t-aqua .hero .lead { backdrop-filter: none; background: rgba(255, 255, 255, .8); }
+.fx-on .bar { backdrop-filter: none; background: color-mix(in srgb, var(--bg) 95%, transparent); }
+.fx-on.t-aqua .bar { background: rgba(255, 255, 255, .88); }
