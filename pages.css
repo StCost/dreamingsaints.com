@@ -243,7 +243,7 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
 .pick:hover > a, .pick.open > a { border-color: var(--acc); }
 .pick:hover > a img { transform: scale(1.06); }
 .pick.has-note::after { content: "“"; position: absolute; right: 4px; top: -6px; font: 600 26px var(--hfont); color: var(--acc); text-shadow: 0 1px 4px #000; pointer-events: none; }
-.pick .pop { display: none; position: absolute; z-index: 5; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); width: max-content; max-width: min(320px, 80vw);
+.pick .pop { display: none; position: absolute; z-index: 5; left: 50%; top: calc(100% + 6px); transform: translateX(calc(-50% + var(--pop-shift, 0px))); width: max-content; max-width: min(320px, 80vw);
   padding: 8px 12px; background: #0b1230; border: 1px solid var(--acc); border-radius: var(--r); box-shadow: 0 8px 24px rgba(0, 0, 0, .6); font-size: 13.5px; line-height: 1.45; }
 .pick .pop a { color: var(--ink); font-weight: 600; }
 .pick .say { display: block; margin-top: 4px; color: #d6dcf6; }
@@ -345,18 +345,18 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
 .job .kind { display: inline-flex; color: inherit; }
 .job .yrs { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 14px; }
 .job .nm { color: var(--ink); font-weight: 600; }
-.job .nm::after { content: " +"; color: var(--acc); font-weight: 400; }
-.job[open] .nm::after { content: " −"; }
+.job .nm::after { content: "\00a0+"; color: var(--acc); font-weight: 400; }
+.job[open] .nm::after { content: "\00a0−"; }
 .job-body { padding: 4px 12px 14px 50px; color: var(--ink); }
 .job-body p { margin: 0 0 8px; }
 .job-body .stack { color: var(--mute); font-size: 13.5px; }
 .job-body .list { margin: 0 0 8px; padding-left: 18px; }
 .work > .links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; font-weight: 600; }
 @media (max-width: 620px) {
-  .job > summary { grid-template-columns: 22px 1fr; }
-  .job .yrs { grid-column: 2; font-size: 12.5px; }
-  .job .nm { grid-column: 2; }
-  .job .kind { grid-row: span 2; }
+  /* icon pinned to the first line; years, name and + flow inline as one text */
+  .job > summary { display: block; position: relative; padding: 9px 8px 9px 36px; }
+  .job .kind { position: absolute; left: 8px; top: 11px; }
+  .job .yrs { font-size: 12.5px; white-space: nowrap; margin-right: 8px; }
   .job-body { padding-left: 12px; }
 }
 

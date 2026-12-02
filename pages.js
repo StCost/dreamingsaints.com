@@ -84,8 +84,22 @@ for (const a of document.querySelectorAll("[data-release]")) {
     const shift = Math.max(pad - (mid - w / 2), 0) - Math.max(mid + w / 2 - (vw - pad), 0);
     el.style.setProperty("--tip-shift", shift + "px");
   });
-  for (const ev of ["pointerenter", "focusin", "touchstart"])
-    document.addEventListener(ev, (e) => { const el = e.target.closest && e.target.closest("[data-tip]"); if (el) fit(el); }, { capture: true, passive: true });
+  // pick popups (the "says" notes) get the same treatment, measured once they are shown
+  const fitPop = (pick) => requestAnimationFrame(() => {
+    const pop = pick.querySelector(".pop"); if (!pop) return;
+    pick.style.setProperty("--pop-shift", "0px");
+    const r = pop.getBoundingClientRect(); if (!r.width) return;
+    const vw = document.documentElement.clientWidth, pad = 8;
+    const shift = Math.max(pad - r.left, 0) - Math.max(r.right - (vw - pad), 0);
+    pick.style.setProperty("--pop-shift", shift + "px");
+  });
+  for (const ev of ["pointerenter", "focusin", "touchstart", "click"])
+    document.addEventListener(ev, (e) => {
+      const t = e.target.closest && e.target;
+      if (!t) return;
+      const el = t.closest("[data-tip]"); if (el) fit(el);
+      const pick = t.closest(".pick"); if (pick) fitPop(pick);
+    }, { capture: true, passive: true });
 })();
 
 // Living background, like the home page: particles in the game's colours drifting at three depths, a little parallax
