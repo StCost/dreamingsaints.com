@@ -313,6 +313,13 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
   radial-gradient(circle at 8px 8px, transparent 5px, var(--acc) 5.5px 7px, transparent 7.5px),
   radial-gradient(circle at 18px 8px, transparent 5px, var(--acc) 5.5px 7px, transparent 7.5px); }
 
+@media (min-width: 1100px) {   /* wide screens: a small tab sticking out of the right edge, near the top */
+  .partner { position: fixed; right: 0; top: 72px; z-index: 15; flex-direction: column; gap: 8px; margin: 0;
+    padding: 16px 10px; border-radius: 14px 0 0 14px; border-right: 0; width: 92px; text-align: center; }
+  .partner span:not(.rings) { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .partner img { width: 52px; height: 52px; }
+}
+
 /* ---- StCost's work: one collapsible timeline ---- */
 .work > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; cursor: pointer; list-style: none; }
 .work > summary::-webkit-details-marker { display: none; }

@@ -513,7 +513,6 @@ def person(p):
         if s and s["items"]:
             grids += f'<details class="grid-sec"{" open" if key == "Games" else ""}><summary><h3>{E(title)}</h3></summary><ul class="picks k-{key.split("/")[0].lower()}">{"".join(pick(i, who) for i in s["items"])}</ul></details>'
     return f"""<article class="person" id="{E(p["id"])}">
-  {PARTNER.get(p["id"], "")}
   <header class="who"><span class="ava">{ava}{frame}</span>
     <div><h2>{E(who)}</h2><ul class="roles">{roles}</ul>{f'<p class="links">{links}</p>' if links else ""}</div></header>
   <div class="tops"><h3>Top picks</h3><ul class="picks">{tops}</ul></div>
@@ -667,7 +666,7 @@ def member_page(pid):
     out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {", ".join(p["roles"])}. Dreaming Saints.', th, 2),
            f'<body class="t-team {th}{" has-steambg" if STEAM_LOOK.get(pid, {}).get("bg") else ""}">', bgvideo(pid), bar("team"), "<main>",
            '<section class="block first"><div class="wrap">',
-           person(p), PORTFOLIO if pid == "stcost" else "",
+           PARTNER.get(pid, ""), person(p), PORTFOLIO if pid == "stcost" else "",
            f'<h2 class="also">Also in the team</h2><div class="members two">{others}</div>',
            "</div></section>", "</main>", foot(), '<script src="/pages.js" defer></script>', "</body>", "</html>"]
     return "\n".join(out)
