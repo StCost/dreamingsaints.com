@@ -439,16 +439,59 @@ def pick(it, who):
             f'<span class="pop"><a href="{E(url)}">{E(name)}</a>{note}</span></li>')
 
 
+STEAM_CACHE = os.path.join(os.path.dirname(__file__), "steam_look.json")   # last good read, for builds without internet
+
+
+def steam_look(p):
+    """What the member has equipped on Steam right now: animated avatar, frame and background, and their still versions.
+    Read from the public profile page at build time; the site loads the files straight from Steam."""
+    import urllib.request
+    cache = json.load(open(STEAM_CACHE, encoding="utf-8")) if os.path.exists(STEAM_CACHE) else {}
+    url = next((u for u in re.findall(r'https://steamcommunity\.com/(?:id|profiles)/[^"\s/]+', json.dumps(p))), None)
+    if not url:
+        return cache.get(p["id"], {})
+    try:
+        req = urllib.request.Request(url + "/", headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en"})
+        h = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore")
+    except Exception as e:
+        print("steam profile not read, using the last one:", p["id"], e)
+        return cache.get(p["id"], {})
+    look = {}
+    i = h.find('class="playerAvatarAutoSizeInner"')
+    if i >= 0:
+        blk = h[i:h.find("</picture>", h.find("</picture>", i) + 1) + 10]   # the frame and the avatar
+        pics = re.findall(r"<picture>(.*?)</picture>", blk, re.S)
+        def two(pic):
+            still = re.search(r'media="\(prefers-reduced-motion: reduce\)" srcset="([^"]+)"', pic)
+            moving = re.search(r'<img (?:src|srcset)="([^"\s]+)', pic)
+            return (moving.group(1) if moving else None), (still.group(1) if still else None)
+        if 'profile_avatar_frame' in blk and pics:
+            look["frame"], look["frame_still"] = two(pics[0])
+            pics = pics[1:]
+        if pics:
+            look["avatar"], look["avatar_still"] = two(pics[0])
+    i = h.find('class="profile_animated_background"')
+    if i >= 0:
+        blk = h[i:h.find("</video>", i)]
+        look["bg_poster"] = (re.search(r'poster="([^"]+)"', blk) or [None, None])[1]
+        look["bg"] = re.findall(r'<source src="([^"]+)" type="(video/[a-z0-9]+)"', blk)
+    if look:
+        cache[p["id"]] = look
+        json.dump(cache, open(STEAM_CACHE, "w", encoding="utf-8", newline=chr(10)), indent=1)
+    return look or cache.get(p["id"], {})
+
+
 def person(p):
     who = p["name"]
     frame = f'<img class="frame" src="{E(local(p["frame"]))}" alt="" referrerpolicy="no-referrer">' if p.get("frame") else ""
     ava = f'<img src="{E(local(p["avatar"]))}" alt="{E(who)}" referrerpolicy="no-referrer">'
-    anim = f'/media/team/anim/{p["id"]}'
-    if os.path.exists(os.path.join(ROOT, anim.lstrip("/") + "-ava.gif")):   # Steam's animated avatar and frame
-        ava = (f'<picture><source media="(prefers-reduced-motion: reduce)" srcset="{E(local(p["avatar"]))}">'
-               f'<img src="{anim}-ava.gif" alt="{E(who)}"></picture>')
-        frame = (f'<picture class="frame"><source media="(prefers-reduced-motion: reduce)" srcset="{E(local(p["frame"]))}">'
-                 f'<img src="{anim}-frame.png" alt=""></picture>')
+    look = STEAM_LOOK.get(p["id"], {})
+    if look.get("avatar"):   # what they wear on Steam, loaded from Steam; the copies here are only the still fallback
+        ava = (f'<picture><source media="(prefers-reduced-motion: reduce)" srcset="{E(look.get("avatar_still") or local(p["avatar"]))}">'
+               f'<img src="{E(look["avatar"])}" alt="{E(who)}"></picture>')
+    if look.get("frame"):
+        frame = (f'<picture class="frame"><source media="(prefers-reduced-motion: reduce)" srcset="{E(look.get("frame_still") or local(p["frame"]))}">'
+                 f'<img src="{E(look["frame"])}" alt=""></picture>')
     roles = "".join(f"<li>{E(r)}</li>" for r in p["roles"])
     secs = {s["label"]: s for s in p["sections"]}
     tools = {i["label"] for i in secs.get("Tools", {"items": []})["items"]}
@@ -606,12 +649,14 @@ PARTNER = {
 
 
 def bgvideo(pid):
-    base = f"media/team/anim/{pid}-bg"
-    src = "".join(f'<source src="/{base}.{x}" type="video/{x}">' for x in ("webm", "mp4") if os.path.exists(os.path.join(ROOT, f"{base}.{x}")))
-    if not src:
+    """The Steam profile background as Steam shows it: at its own size, centred at the top, scrolling with the page."""
+    look = STEAM_LOOK.get(pid, {})
+    if not look.get("bg"):
         return ""
-    return (f'<video class="bgvid" autoplay muted loop playsinline preload="auto" poster="/media/team/bg-{pid}.jpg" aria-hidden="true">{src}</video>'
-            '<div class="bgshade" aria-hidden="true"></div>')
+    src = "".join(f'<source src="{E(u)}" type="{t}">' for u, t in look["bg"])
+    poster = E(look.get("bg_poster") or f"/media/team/bg-{pid}.jpg")
+    return (f'<div class="steambg" aria-hidden="true" style="background-image:url({poster})">'
+            f'<video autoplay muted loop playsinline poster="{poster}">{src}</video></div>')
 
 
 def member_page(pid):
@@ -620,7 +665,7 @@ def member_page(pid):
     others = "".join(card(o) for k, o in people.items() if k != pid)
     th = MEMBER_THEME[pid]
     out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {", ".join(p["roles"])}. Dreaming Saints.', th, 2),
-           f'<body class="t-team {th}">', bgvideo(pid), bar("team"), "<main>",
+           f'<body class="t-team {th}{" has-steambg" if STEAM_LOOK.get(pid, {}).get("bg") else ""}">', bgvideo(pid), bar("team"), "<main>",
            '<section class="block first"><div class="wrap">',
            person(p), PORTFOLIO if pid == "stcost" else "",
            f'<h2 class="also">Also in the team</h2><div class="members two">{others}</div>',
@@ -642,6 +687,7 @@ for g in GAMES:   # each game is its own site: its repo gets the page, the share
     print("wrote", d)
 os.makedirs(os.path.join(ROOT, "team"), exist_ok=True)
 open(os.path.join(ROOT, "team", "index.html"), "w", encoding="utf-8", newline="\n").write(TEAM_REDIRECT)
+STEAM_LOOK = {pid: steam_look(p) for pid, p in team_json()[1].items()}
 for pid in team_json()[1]:
     os.makedirs(os.path.join(ROOT, "team", pid), exist_ok=True)
     open(os.path.join(ROOT, "team", pid, "index.html"), "w", encoding="utf-8", newline="\n").write(member_page(pid))

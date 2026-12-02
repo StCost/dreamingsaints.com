@@ -215,7 +215,7 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
 .ava { position: relative; flex: 0 0 112px; width: 112px; height: 112px; }
 .ava img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ava picture { display: contents; }
-.ava > img:first-child, .ava > picture:first-child img { inset: 12%; width: 76%; height: 76%; }
+.ava > img:first-child, .ava > picture:first-child img { inset: 9%; width: 82%; height: 82%; }   /* Steam: a 164px avatar in a 200px frame */
 .roles { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
 .roles li { padding: 2px 10px; border: 1px solid var(--line); border-radius: var(--r); font-size: 12.5px; color: var(--ink); }
 .who .links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; font-size: 13px; }
@@ -326,9 +326,11 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
 .legend svg, .job .kind svg { width: 20px; height: 20px; }
 .paid { color: #ffd36b; } .hobby { color: #8ef0c8; } .study { color: #9fb8ff; }
 .legend span { color: inherit; }
-.timeline { list-style: none; margin: 0; padding: 0 0 0 4px; border-left: 2px solid var(--line); }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 8px; }
 .timeline > li { margin: 0 0 4px; padding-left: 14px; position: relative; }
-.timeline > li::before { content: ""; position: absolute; left: -7px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--acc); }
+/* a dot per row; the line runs from the first dot's centre to the last one's, through every dot */
+.timeline > li::before { content: ""; position: absolute; z-index: 1; left: -8px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--acc); }
+.timeline > li:not(:last-child)::after { content: ""; position: absolute; left: -1px; top: 25px; width: 2px; height: calc(100% + 4px); background: var(--line); }
 .job > summary { display: grid; grid-template-columns: 26px 92px 1fr; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; list-style: none; border-radius: var(--r); }
 .job > summary::-webkit-details-marker { display: none; }
 .job > summary:hover, .job[open] > summary { background: color-mix(in srgb, var(--acc) 10%, transparent); }
@@ -379,10 +381,14 @@ body.t-neon { background-image: linear-gradient(rgba(7, 12, 16, .45), rgba(7, 12
 .t-neon .person h3 { color: var(--acc2); font-family: var(--hfont); }
 .t-neon .roles li { border-color: var(--acc2); color: var(--acc2); }
 
-/* member pages: the animated Steam background behind everything, under a shade in the page's colours */
-.bgvid { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: -2; pointer-events: none; }
-.bgshade { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-.t-vapor .bgshade { background: linear-gradient(rgba(27, 20, 48, .55), rgba(27, 20, 48, .78)); }
-.t-cozy .bgshade { background: linear-gradient(rgba(42, 20, 32, .5), rgba(42, 20, 32, .74)); }
-.t-neon .bgshade { background: linear-gradient(rgba(7, 12, 16, .45), rgba(7, 12, 16, .8)); }
-@media (prefers-reduced-motion: reduce) { .bgvid { display: none; } }
+/* member pages: the Steam profile background as Steam shows it, at its own size, centred at the top, scrolling with the page */
+.steambg { position: absolute; top: 0; left: 0; right: 0; height: 1080px; overflow: hidden; z-index: -1; pointer-events: none;
+  background: var(--bg) no-repeat top center; }
+.steambg video { position: absolute; top: 0; left: 50%; width: 1920px; height: 1080px; transform: translateX(-50%); }
+.steambg::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 320px; background: linear-gradient(transparent, var(--bg)); }
+body.has-steambg { position: relative; background-image: none; background-color: var(--bg); }
+@media (prefers-reduced-motion: reduce) { .steambg video { display: none; } }
+
+/* text can still be selected and copied, the highlight just is not shown */
+::selection { background: transparent; }
+html { -webkit-tap-highlight-color: transparent; }

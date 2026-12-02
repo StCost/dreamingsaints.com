@@ -1,0 +1,49 @@
+{
+ "stcost": {
+  "frame": "https://shared.fastly.steamstatic.com/community_assets/images/items/1239690/3ec4196ec5de642b932deb28eab4559c6955c1c1.png",
+  "frame_still": "https://shared.fastly.steamstatic.com/community_assets/images/items/1239690/f0af6694686ebf42992824a3ee5f6313fc00cd7c.png",
+  "avatar": "https://shared.fastly.steamstatic.com/community_assets/images/items/718670/154464bd321b0022dae42ad6719349da5eda0579.gif",
+  "avatar_still": "https://shared.fastly.steamstatic.com/community_assets/images/items/718670/a279b4cb1956de01f799aef0ca8bd46fb11bfd56.jpg",
+  "bg_poster": "https://shared.fastly.steamstatic.com/community_assets/images/items/1239690/809d5786bfb38ba6f2c4f8dba3702cd841228940.jpg",
+  "bg": [
+   [
+    "https://shared.fastly.steamstatic.com/community_assets/images/items/1239690/9c05adf66a96835566bfc3673097391ad326efbd.webm",
+    "video/webm"
+   ],
+   [
+    "https://shared.fastly.steamstatic.com/community_assets/images/items/1239690/56cc7e2832737ee7f76122a29b76ab145fe84b9c.mp4",
+    "video/mp4"
+   ]
+  ]
+ },
+ "sttaya": {
+  "frame": "https://shared.fastly.steamstatic.com/community_assets/images/items/944220/e582569e749111ba88059a1d05e3e012dfd2bde7.png",
+  "frame_still": "https://shared.fastly.steamstatic.com/community_assets/images/items/944220/91b1c881cd9fc1b0f9f77f0d410b30eb3192cc41.png",
+  "avatar": "https://shared.fastly.steamstatic.com/community_assets/images/items/718670/965c6e8c0b0ac66fe50492bdc654956ca605c79e.gif",
+  "avatar_still": "https://shared.fastly.steamstatic.com/community_assets/images/items/718670/32e04be3c08ea74c58fad5beffbec4ce095571ea.jpg",
+  "bg_poster": "https://shared.fastly.steamstatic.com/community_assets/images/items/1263950/33efa73e582993f87e544d4774e53424ddcb14fe.jpg",
+  "bg": [
+   [
+    "https://shared.fastly.steamstatic.com/community_assets/images/items/1263950/9394e4bf0c98d266e30520853a74c084e12293e0.webm",
+    "video/webm"
+   ]
+  ]
+ },
+ "stgrikus": {
+  "frame": "https://shared.fastly.steamstatic.com/community_assets/images/items/1361210/ec33956c92fc0c71ed29e1ae7e09630a604ce6d0.png",
+  "frame_still": "https://shared.fastly.steamstatic.com/community_assets/images/items/1361210/6a2ff332dc612e923dd1330b12981aa34ebc4895.png",
+  "avatar": "https://shared.fastly.steamstatic.com/community_assets/images/items/718670/2f48609656f91295b9b08494f60b29dedac0869d.gif",
+  "avatar_still": "https://shared.fastly.steamstatic.com/community_assets/images/items/718670/09d64d94e43d3ae709e85b9f7315584bb00cea7d.jpg",
+  "bg_poster": "https://shared.fastly.steamstatic.com/community_assets/images/items/1361210/49c51e0b5405bb5a7639f7d30bcabf6c7703aeca.jpg",
+  "bg": [
+   [
+    "https://shared.fastly.steamstatic.com/community_assets/images/items/1361210/2f742eed40747794336f0f258af22ff8e1279bf5.webm",
+    "video/webm"
+   ],
+   [
+    "https://shared.fastly.steamstatic.com/community_assets/images/items/1361210/9aad2d1642fd742d362b90fb5ac3a9b9f11f5efe.mp4",
+    "video/mp4"
+   ]
+  ]
+ }
+}

@@ -216,3 +216,7 @@ h3.img { line-height: 0; margin-bottom: 8px; }
 .rings { display: block; height: 26px; background:
   radial-gradient(circle at calc(50% - 6px) 50%, transparent 7px, var(--gold) 7.5px, var(--gold) 9px, transparent 9.5px),
   radial-gradient(circle at calc(50% + 6px) 50%, transparent 7px, var(--gold-deep) 7.5px, var(--gold-deep) 9px, transparent 9.5px); }
+
+/* text can still be selected and copied, the highlight just is not shown */
+::selection { background: transparent; }
+html { -webkit-tap-highlight-color: transparent; }

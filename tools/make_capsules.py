@@ -38,7 +38,7 @@ for g, (cap, back) in GAMES.items():
     bg = cover(src, W, H).filter(ImageFilter.GaussianBlur(14))
     bg = ImageEnhance.Brightness(bg).enhance(0.45)
     logo = Image.open(os.path.join(CAPS, cap)).convert("RGBA")
-    s = min(0.82 * W / logo.width, 0.7 * H / logo.height)
+    s = min(W / logo.width, H / logo.height)   # as big as fits: touches the card on one side
     logo = logo.resize((round(logo.width * s), round(logo.height * s)), Image.LANCZOS)
     x, y = (W - logo.width) // 2, (H - logo.height) // 2
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
