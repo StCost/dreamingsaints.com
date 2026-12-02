@@ -400,7 +400,7 @@ body.has-steambg { position: relative; background-image: none; background-color:
 /* text can still be selected and copied, the highlight just is not shown */
 ::selection { background: transparent; }
 html { -webkit-tap-highlight-color: transparent; }
-.makers { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 18px; }
+.makers { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); align-items: start; gap: 16px; margin-top: 18px; }
 .maker { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel, transparent); text-align: center; }
 .maker > a { display: block; color: var(--ink); text-decoration: none; }
 .maker img, .maker .noava { display: block; width: 88px; height: 88px; margin: 0 auto 10px; border-radius: 50%; object-fit: cover; }

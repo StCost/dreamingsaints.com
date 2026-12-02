@@ -125,6 +125,9 @@ h3 { margin: 0 0 2px; font: 600 28px/1.1 var(--display); color: var(--ink); }
 [data-font="museo"] .tag { font: 800 15px "GMuseo", var(--display); letter-spacing: .02em; }
 [data-font="liberation"] h3 { font: 700 27px/1.1 "GLiberation", var(--display); }
 [data-font="liberation"] .tag { font: italic 400 17px "GLiberation", var(--display); }
+@font-face { font-family: "GHoltwood"; src: url("media/fonts/holtwood.woff2") format("woff2"); font-display: swap; }
+[data-font="holtwood"] h3 { font: 400 24px/1.2 "GHoltwood", var(--display); letter-spacing: .01em; color: #f6cc11; }
+[data-font="holtwood"] .tag { font: 400 13px "GHoltwood", var(--display); color: #f1a31e; }
 h3.img { line-height: 0; margin-bottom: 8px; }
 .tag.img { line-height: 0; margin: 0 0 14px; }
 .card h3.img img, .card .tag.img img { display: block; width: auto; max-width: 100%; aspect-ratio: auto; object-fit: contain; border: 0; }
@@ -192,15 +195,22 @@ h3.img { line-height: 0; margin-bottom: 8px; }
   background: rgba(5, 9, 30, .97); color: var(--gold); font: 500 11px var(--body); letter-spacing: .2em; text-transform: uppercase; pointer-events: none;
 }
 
-/* team in one column; the engaged couple share one card, joined by rings */
+/* team in one column; the engaged couple: two cards joined without a gap, rings on the seam */
 .people { flex-direction: column; align-items: center; gap: 12px; }
 .people > a, .couple { width: min(340px, 100%); box-sizing: border-box; }
-.couple { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
-.couple > a { width: 100%; border: 0; border-radius: 0; background: none; }
-.couple:hover { border-color: var(--gold); }
-.rings { display: block; height: 26px; background:
-  radial-gradient(circle at calc(50% - 6px) 50%, transparent 7px, var(--gold) 7.5px, var(--gold) 9px, transparent 9.5px),
-  radial-gradient(circle at calc(50% + 6px) 50%, transparent 7px, var(--gold-deep) 7.5px, var(--gold-deep) 9px, transparent 9.5px); }
+.couple { display: flex; flex-direction: column; }
+.couple > a { position: relative; width: 100%; box-sizing: border-box; }
+.couple > a:first-child { border-radius: var(--r) var(--r) 0 0; }
+.couple > a:last-child { border-radius: 0 0 var(--r) var(--r); margin-top: -1px; }
+.couple > a:hover { z-index: 1; }
+.rings { position: relative; z-index: 2; align-self: center; width: 46px; height: 24px; margin: -12px 0; border-radius: 12px; cursor: help; outline: none;
+  background:
+    radial-gradient(circle at calc(50% - 6px) 50%, transparent 7px, var(--gold) 7.5px, var(--gold) 9px, transparent 9.5px),
+    radial-gradient(circle at calc(50% + 6px) 50%, transparent 7px, var(--gold-deep) 7.5px, var(--gold-deep) 9px, transparent 9.5px),
+    #080d26; }
+.rings:focus::after { content: attr(data-tip); position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+  white-space: nowrap; padding: 5px 10px; border: 1px solid var(--gold); border-radius: var(--r);
+  background: rgba(5, 9, 30, .97); color: var(--gold); font: 500 11px var(--body); letter-spacing: .2em; text-transform: uppercase; pointer-events: none; }
 
 /* text can still be selected and copied, the highlight just is not shown */
 ::selection { background: transparent; }

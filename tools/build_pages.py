@@ -95,6 +95,31 @@ def section(title, inner, sid=None):
     return f'<section class="block"{f" id={sid}" if sid else ""}><div class="wrap"><h2>{E(title)}</h2>{inner}</div></section>'
 
 
+_TEAM = {p["id"]: p for p in json.load(open(os.path.join(os.path.dirname(__file__), "team.json"), encoding="utf-8"))["people"]}
+
+
+def M(pid, role, tracks=()):
+    """a studio member for a "Made by" / "Music by" card: their team page and Steam avatar"""
+    p = _TEAM[pid]
+    return (p["name"], f"https://dreamingsaints.com/team/{pid}/", p["avatar"], role, list(tracks))
+
+
+YT3 = lambda k: f"https://yt3.googleusercontent.com/{k}=s176-c-k-c0x00ffffff-no-rj"   # a YouTube channel picture
+YT_RGS = "https://www.youtube.com/@raunakgujralsongs9135"
+AVA_RGS = YT3("P-Vtd8qEpwOKgxSU4Dxmmvac9844lUIbBiQS8O3ToTANdkxCWUQgNIh4hNuNUAtCVXB92DVHN1A")
+
+
+def makers(items):
+    """cards: avatar, name (linked when there is a page), role, and an optional list of tracks"""
+    out = []
+    for n, u, a, r, tr in items:
+        face = f'<img src="{E(a)}" alt="" loading="lazy" referrerpolicy="no-referrer">' if a else f'<span class="noava">{E(n[0])}</span>'
+        head = f'<a href="{E(u)}">{face}<b>{E(n)}</b></a>' if u else f'{face}<b>{E(n)}</b>'
+        lis = "".join(f'<li><a href="{E(tu)}">{E(tn)}</a></li>' if tu else f'<li>{E(tn)}</li>' for tn, tu in tr)
+        out.append(f'<div class="maker">{head}<span class="role">{E(r)}</span>' + (f"<ul>{lis}</ul>" if lis else "") + "</div>")
+    return '<div class="makers">' + "".join(out) + "</div>"
+
+
 def game_page(g):
     s = g["slug"]
     out = [head(f'{g["name"]} · Dreaming Saints', g["desc"], g["theme"], 0), f'<body class="{g["theme"]}">', bar(s), "<main>"]
@@ -132,6 +157,10 @@ def game_page(g):
     if g.get("says"):
         q = "".join(f'<blockquote class="says">{"".join(f"<p>{p}</p>" for p in paras)}<cite>{cite}</cite></blockquote>' for paras, cite in g["says"])
         out.append(section(g.get("says_title", "From the developer"), q))
+    if g.get("team"):
+        out.append(section("Made by", makers(g["team"])))
+    if g.get("music"):
+        out.append(section("Music by", makers(g["music"])))
     for t, inner in g.get("extra", []):
         out.append(section(t, inner))
     # more videos
@@ -166,6 +195,8 @@ SOLIDOS = "https://stcost.github.io/SolidOS/"
 GAMES = [
   dict(
     slug="collapse-machine", theme="t-cm", name="COLLAPSE MACHINE", logo="logo.jpg", bg="03.jpg", shots=10,
+    team=[M("stcost", "Lead developer, code, game design"), M("sttaya", "3D art, animation, level design"), M("stgrikus", "Sound design, music")],
+    music=[M("stgrikus", "Composer", [("Cargo Convoy", "https://soundcloud.com/stgrikus/cargo-convoy")])],
     status="In development",
     tagline="Tesla-punk co-op open-world immersive sim",
     desc="Scavenge, raid and survive a super-magnetic wasteland with friends.",
@@ -239,6 +270,12 @@ GAMES = [
   ),
   dict(
     slug="collapse-machine-2d", theme="t-cm2d", name="COLLAPSE MACHINE 2D", logo="logo.jpg", bg="bg.jpg", shots=6,
+    team=[M("stcost", "Code, art, game design")],
+    music=[
+      ("Uuriter", "https://freemusicarchive.org/music/Uuriter/", "", "CC BY 4.0", [("White Factory", "https://freemusicarchive.org/music/Uuriter/Analog_Fields_1913/07_-_Uuriter_-_White_Factory/"), ("Magnetic Fields", "https://freemusicarchive.org/music/Uuriter/Analog_Fields_1913/02_-_Uuriter_-_Magnetic_Fields/"), ("Years And Years", "https://freemusicarchive.org/music/Uuriter/Analog_Fields_1913/05_-_Uuriter_-_Years_And_Years/"), ("Future Peace", "https://freemusicarchive.org/music/Uuriter/Analog_Fields_1913/09_-_Uuriter_-_Future_Peace/"), ("Standby Mode", "https://freemusicarchive.org/music/Uuriter/Analog_Fields_1913/03_-_Uuriter_-_Standby_Mode/")]),
+      ("Stellardrone", "https://stellardrone.bandcamp.com", "", "CC BY 4.0", [("Fermi Paradox", "https://stellardrone.bandcamp.com/track/fermi-paradox"), ("The Earth Is Blue (Live)", "https://stellardrone.bandcamp.com/track/the-earth-is-blue-live"), ("Journey To The Sun", "https://stellardrone.bandcamp.com/track/journey-to-the-sun"), ("The Belt of Orion", "https://stellardrone.bandcamp.com/track/the-belt-of-orion"), ("Millions of Stars", "https://stellardrone.bandcamp.com/track/millions-of-stars"), ("Twilight", "https://stellardrone.bandcamp.com/track/twilight"), ("Endeavour", "https://stellardrone.bandcamp.com/track/endeavour"), ("Galaxies", "https://stellardrone.bandcamp.com/track/galaxies"), ("Light Years", "https://stellardrone.bandcamp.com/track/light-years"), ("In Time", "https://stellardrone.bandcamp.com/track/in-time"), ("Cepheid", "https://stellardrone.bandcamp.com/track/cepheid"), ("Comet Halley", "https://stellardrone.bandcamp.com/track/comet-halley"), ("To The Great Beyond", "https://stellardrone.bandcamp.com/track/to-the-great-beyond"), ("Breathe In The Light", "https://stellardrone.bandcamp.com/track/breathe-in-the-light"), ("Rendezvous With Rama", "https://stellardrone.bandcamp.com/track/rendezvous-with-rama"), ("Northern Lights", "https://stellardrone.bandcamp.com/track/northern-lights"), ("Between The Rings", "https://stellardrone.bandcamp.com/track/between-the-rings"), ("Molecular Clouds", "https://stellardrone.bandcamp.com/track/molecular-clouds"), ("Outrospace", "https://stellardrone.bandcamp.com/track/outrospace"), ("Lights In The Sky", "https://stellardrone.bandcamp.com/track/lights-in-the-sky"), ("Casimir Effect", "https://stellardrone.bandcamp.com/track/casimir-effect")]),
+      ("Amarent", "https://freemusicarchive.org/music/amarent", "", "CC BY 4.0", [("Tuesday Night (Radio Edit)", "https://freemusicarchive.org/music/amarent/free-atmospheric-music/tuesday-night-radio-edit/"), ("Outer Space", "https://freemusicarchive.org/music/amarent/free-atmospheric-music/outer-space/"), ("Tuesday Night", "https://freemusicarchive.org/music/amarent/free-atmospheric-music/tuesday-night/")]),
+    ],
     status="In development",
     tagline="Co-op top-down convoy shooter",
     desc="Lead an armed convoy across worn-out alien planets with friends.",
@@ -279,21 +316,23 @@ GAMES = [
       (["I'd seen lots of ball-rolling games lately, and they all felt slow: thin beams and tiny hops. I wanted to go fast and jump far.",
         'Then I found the album <a href="https://www.youtube.com/watch?v=3R6beuJQkxM">Alezya – Dream Island</a>. That watery music made me want a tropical ball game you play with friends, with a level editor.'], "StCost"),
     ],
+    team=[M("stcost", "Team lead, code, game and level design"), M("sttaya", "3D art"), M("stgrikus", "Sound design, music"),
+          ("RGS (Raunak)", YT_RGS, AVA_RGS, "Music director", []),
+          ("Dameron", "", "", "QA, level design", []), ("Loverita", "", "", "3D art", [])],
+    music=[M("stgrikus", "Composer", [("Digital Serenity", "https://soundcloud.com/stgrikus/digital-serenity"),
+                                     ("Impossible Dream", "https://soundcloud.com/stgrikus/impossible-dream"),
+                                     ("Dreamlike Journey", "https://soundcloud.com/stgrikus/dreamlike-journey")]),
+           ("RGS (Raunak)", YT_RGS, AVA_RGS, "Music director", [("Frutiger Funk", "https://www.youtube.com/watch?v=u3fi0VSUyis"),
+                                                               ("Live in Aqua", "https://www.youtube.com/watch?v=YvZhyCPRv3A"),
+                                                               ("Roll Model (feat. RGS)", "https://www.youtube.com/watch?v=i1aR18FLL_c")]),
+           ("miraduel.", "https://www.youtube.com/@Miraduel", YT3("WsUzlJ3oDpwIlEUh87SSdrw_vgJPp5Gm4PsPb0nSmfe9wyEzpllCpMwBSHmsQLfI4-4yIBHf"), "Main theme",
+            [("Ball-Aqua", "https://www.youtube.com/watch?v=v4TZpe-XU5g")]),
+           ("The GamingLime", "https://www.youtube.com/@TheGamingLime", YT3("aglRqU8kYS8hTbIt8-tWArUjqTjxHFgIwxruspPJSwaYFE5CS34Bumq5XkuxjGgR9F-nDfmmFY0"), "Composer",
+            [("Roll Model (feat. RGS)", "https://www.youtube.com/watch?v=i1aR18FLL_c")]),
+           ("Oszlop", "", "", "Composer", [("A Bossa Nova das Bolas Redondas", "")]),
+           ("Dreaming Saints", "https://www.youtube.com/@DreamingSaints", YT3("VRvsoqTMNeTBMzFsF0cbAN9_17Uj1ZXXIudu7QIpNGr8HpQlIDUH9-MvNWuE6amPW38WnPLT9w"), "Studio",
+            [("Minor Vapor Alarm", "")])],
     extra=[
-      ("Music by", '<div class="makers">' + "".join(
-          f'<div class="maker">' + (f'<a href="{E(u)}"><img src="{E(a)}" alt="" loading="lazy" referrerpolicy="no-referrer"><b>{E(n)}</b></a>' if u else f'<span class="noava">{E(n[0])}</span><b>{E(n)}</b>')
-          + f'<span class="role">{E(r)}</span><ul>' + "".join(f'<li><a href="{E(tu)}">{E(tn)}</a></li>' if tu else f'<li>{E(tn)}</li>' for tn, tu in tr) + '</ul></div>'
-          for n, u, a, r, tr in [
-            ("StGrikus", "https://soundcloud.com/stgrikus", "https://i1.sndcdn.com/avatars-ZBrJmUUSLGKt4ygo-ryRKdA-t500x500.jpg", "Composer",
-             [("Digital Serenity", "https://soundcloud.com/stgrikus/digital-serenity"), ("Impossible Dream", "https://soundcloud.com/stgrikus/impossible-dream"), ("Dreamlike Journey", "https://soundcloud.com/stgrikus/dreamlike-journey")]),
-            ("RGS (Raunak)", "https://www.youtube.com/@raunakgujralsongs9135", "https://yt3.googleusercontent.com/P-Vtd8qEpwOKgxSU4Dxmmvac9844lUIbBiQS8O3ToTANdkxCWUQgNIh4hNuNUAtCVXB92DVHN1A=s176-c-k-c0x00ffffff-no-rj", "Music director",
-             [("Frutiger Funk", "https://www.youtube.com/watch?v=u3fi0VSUyis"), ("Live in Aqua", "https://www.youtube.com/watch?v=YvZhyCPRv3A"), ("Roll Model, with The GamingLime", "https://www.youtube.com/watch?v=i1aR18FLL_c")]),
-            ("miraduel.", "https://www.youtube.com/@Miraduel", "https://yt3.googleusercontent.com/WsUzlJ3oDpwIlEUh87SSdrw_vgJPp5Gm4PsPb0nSmfe9wyEzpllCpMwBSHmsQLfI4-4yIBHf=s176-c-k-c0x00ffffff-no-rj", "Main theme",
-             [("Ball-Aqua", "https://www.youtube.com/watch?v=v4TZpe-XU5g")]),
-            ("The GamingLime", "https://www.youtube.com/@TheGamingLime", "https://yt3.googleusercontent.com/aglRqU8kYS8hTbIt8-tWArUjqTjxHFgIwxruspPJSwaYFE5CS34Bumq5XkuxjGgR9F-nDfmmFY0=s176-c-k-c0x00ffffff-no-rj", "Composer",
-             [("Roll Model, with RGS", "https://www.youtube.com/watch?v=i1aR18FLL_c")]),
-            ("Oszlop", "", "", "Composer", [("A Bossa Nova das Bolas Redondas", "")]),
-          ]) + "</div>"),
       ("Seen by creators", '<div class="vids">' + "".join(f'<div class="vid">{yt(i, t)}<p>{t}</p></div>' for i, t in [
           ("ThKXZ1FEke0", "BVGamesCenter"), ("1fePJ59Xjzw", "chichuki"),
           ("FSZhA-9uikU", "cozy clicks"), ("GakylbZL30c", "ЮНІОРСЬКА ІГРОВА КІМНАТА"),
@@ -321,6 +360,7 @@ GAMES = [
   ),
   dict(
     slug="whomers-ate-my-lawn", theme="t-whom", name="Whomers Ate My Lawn!", logo="logo.jpg", shots=6,
+    team=[M("stcost", "Code, art, game design")],
     status="Out now",
     tagline="A lawn of tiny pets",
     desc="Grow a colony of tiny pixel creatures from a single egg. Dig, restore the lawn, and watch what happens.",
@@ -340,6 +380,7 @@ GAMES = [
   ),
   dict(
     slug="rising-bonevr", theme="t-bone", name="RISING BONEvR", bg="bg.jpg", shots=11,
+    team=[M("stcost", "Code, game design"), M("sttaya", "3D models")],
     status="Free VR demo",
     tagline="A physics climb out of hell",
     desc="A physics VR climb out of hell, with arms and no legs.",
@@ -360,6 +401,7 @@ GAMES = [
   ),
   dict(
     slug="total-overdose-together", theme="t-tot", name="Total Overdose Together", logo="logo.png", shots=7,
+    team=[M("stcost", "Reverse engineering, netcode")],
     status="Mod · free",
     tagline="Co-op for Total Overdose",
     desc="Play Total Overdose together with a friend.",
