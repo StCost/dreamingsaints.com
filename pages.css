@@ -22,10 +22,6 @@ h1, h2, h3 { font-family: var(--hfont); text-transform: var(--hcase); letter-spa
 .bar .wrap { display: flex; align-items: center; gap: 18px; min-height: 48px; }
 .bar .home { font: 600 12px var(--bfont); letter-spacing: .18em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 .bar .home::before { content: "← "; color: var(--acc); }
-.bar nav { margin-left: auto; display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; }
-.bar nav::-webkit-scrollbar { display: none; }
-.bar nav a { font-size: 13px; color: var(--mute); white-space: nowrap; }
-.bar nav a[aria-current] { color: var(--acc); }
 
 /* hero */
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
@@ -291,3 +287,99 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
   .member { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
 .m-tops li.icon img { object-fit: contain; padding: 16%; }
+
+/* ---- shared with the home page: star ornament, footer, designed tooltips ---- */
+.star { display: inline-block; width: .95em; height: .9em; vertical-align: -.08em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11.4'%3E%3Cpolygon points='6,0 7.35,4.14 11.71,4.15 8.19,6.71 9.53,10.85 6,8.3 2.47,10.85 3.81,6.71 0.29,4.15 4.65,4.14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11.4'%3E%3Cpolygon points='6,0 7.35,4.14 11.71,4.15 8.19,6.71 9.53,10.85 6,8.3 2.47,10.85 3.81,6.71 0.29,4.15 4.65,4.14'/%3E%3C/svg%3E") center / contain no-repeat; }
+.foot .mark { color: var(--acc); letter-spacing: .3em; text-transform: uppercase; font-size: 12px; }
+.foot .mark .star { margin: 0 .6em; }
+[data-tip] { position: relative; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; z-index: 30; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
+  width: max-content; max-width: min(320px, 80vw); padding: 10px 14px; white-space: normal; text-align: left; text-transform: none; letter-spacing: 0;
+  font: 400 13.5px/1.5 var(--bfont); color: var(--ink); background: color-mix(in srgb, var(--bg) 94%, #000); border: 1px solid var(--acc);
+  border-radius: var(--r); box-shadow: 0 10px 28px rgba(0, 0, 0, .55); pointer-events: none; }
+
+/* ---- the engaged couple: a bar on each page that links to the other ---- */
+.partner { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; padding: 10px 16px; border: 1px solid var(--acc); border-radius: 999px;
+  background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--ink); width: fit-content; max-width: 100%; }
+.partner:hover { text-decoration: none; background: color-mix(in srgb, var(--acc) 26%, transparent); }
+.partner img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--acc); }
+.partner span { font-size: 13px; color: var(--mute); }
+.partner b { color: var(--acc); }
+.partner .rings { width: 26px; height: 16px; flex: none; background:
+  radial-gradient(circle at 8px 8px, transparent 5px, var(--acc) 5.5px 7px, transparent 7.5px),
+  radial-gradient(circle at 18px 8px, transparent 5px, var(--acc) 5.5px 7px, transparent 7.5px); }
+@media (min-width: 1100px) {   /* wide screens: a bar down the right edge, like the old blog */
+  .partner { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 15; flex-direction: column; gap: 8px; margin: 0;
+    padding: 16px 10px; border-radius: 14px 0 0 14px; border-right: 0; width: 92px; text-align: center; }
+  .partner span:not(.rings) { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .partner img { width: 52px; height: 52px; }
+}
+
+/* ---- StCost's work: one collapsible timeline ---- */
+.work > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; cursor: pointer; list-style: none; }
+.work > summary::-webkit-details-marker { display: none; }
+.work > summary h2 { margin: 0; }
+.work > summary h2::before { content: "− "; color: var(--acc); }
+.work:not([open]) > summary h2::before { content: "+ "; }
+.work .hint { color: var(--mute); font-size: 13px; }
+.work > .muted { margin: 12px 0 6px; color: var(--mute); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 14px; font-size: 13px; color: var(--mute); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg, .job .kind svg { width: 20px; height: 20px; }
+.paid { color: #ffd36b; } .hobby { color: #8ef0c8; } .study { color: #9fb8ff; }
+.legend span { color: inherit; }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 4px; border-left: 2px solid var(--line); }
+.timeline > li { margin: 0 0 4px; padding-left: 14px; position: relative; }
+.timeline > li::before { content: ""; position: absolute; left: -7px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--acc); }
+.job > summary { display: grid; grid-template-columns: 26px 92px 1fr; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; list-style: none; border-radius: var(--r); }
+.job > summary::-webkit-details-marker { display: none; }
+.job > summary:hover, .job[open] > summary { background: color-mix(in srgb, var(--acc) 10%, transparent); }
+.job .kind { display: inline-flex; color: inherit; }
+.job .yrs { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 14px; }
+.job .nm { color: var(--ink); font-weight: 600; }
+.job .nm::after { content: " +"; color: var(--acc); font-weight: 400; }
+.job[open] .nm::after { content: " −"; }
+.job-body { padding: 4px 12px 14px 50px; color: var(--ink); }
+.job-body p { margin: 0 0 8px; }
+.job-body .stack { color: var(--mute); font-size: 13.5px; }
+.job-body .list { margin: 0 0 8px; padding-left: 18px; }
+.work > .links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; font-weight: 600; }
+@media (max-width: 620px) {
+  .job > summary { grid-template-columns: 22px 1fr; }
+  .job .yrs { grid-column: 2; font-size: 12.5px; }
+  .job .nm { grid-column: 2; }
+  .job .kind { grid-row: span 2; }
+  .job-body { padding-left: 12px; }
+}
+
+/* ---- member pages: each member their own look, after their Steam profile ---- */
+body.t-vapor, body.t-cozy, body.t-neon { background-attachment: fixed; background-size: cover; background-position: center; }
+.t-vapor .block, .t-cozy .block, .t-neon .block { background: none; }
+/* StCost: vaporwave, from his Steam background (bust, pyramids, pink and teal checkered floor) */
+.t-vapor { --bg: #1b1430; --bg2: #251a40; --panel: rgba(28, 20, 52, .8); --ink: #fbf2ff; --mute: #c9b7e6; --acc: #ff9fdc; --acc2: #8ef0ff; --on-acc: #1b1430;
+  --line: rgba(142, 240, 255, .32); --r: 2px; --hfont: "Cormorant Garamond", Georgia, serif; }
+body.t-vapor { background-image: linear-gradient(rgba(27, 20, 48, .55), rgba(27, 20, 48, .78)), url("/media/team/bg-stcost.jpg"); }
+.t-vapor .person { backdrop-filter: blur(6px); border-image: linear-gradient(90deg, #ff9fdc, #8ef0ff) 1; }
+.t-vapor .person h2 { font-style: italic; background: linear-gradient(90deg, #ff9fdc, #8ef0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.t-vapor .person h3, .t-vapor .roles li { font-family: "VT323", monospace; font-size: 18px; letter-spacing: .12em; }
+.t-vapor .bar { background: rgba(27, 20, 48, .7); }
+/* StTaya: a cozy pink room, from her Steam background */
+.t-cozy { --bg: #2a1420; --bg2: #3a1c2c; --panel: rgba(58, 26, 42, .82); --ink: #fff0f4; --mute: #f2bfd0; --acc: #ffb3cb; --acc2: #ffd9a8; --on-acc: #2a1420;
+  --line: rgba(255, 179, 203, .38); --r: 18px; --hfont: "Patrick Hand", "Comic Sans MS", cursive; --bfont: "Nunito", system-ui, sans-serif; }
+body.t-cozy { background-image: linear-gradient(rgba(42, 20, 32, .5), rgba(42, 20, 32, .74)), url("/media/team/bg-sttaya.jpg"); }
+.t-cozy .person { border: 2px dashed var(--line); backdrop-filter: blur(4px); }
+.t-cozy .person h2 { font-size: clamp(44px, 6vw, 64px); color: var(--acc); }
+.t-cozy .person h2::after { content: " ✦"; color: var(--acc2); font-size: .5em; vertical-align: super; }
+.t-cozy .person h3 { font: 400 20px var(--hfont); letter-spacing: .04em; text-transform: none; color: var(--acc2); }
+.t-cozy .roles li { border-radius: 999px; }
+/* StGrikus: a dark neon street, from his Steam background */
+.t-neon { --bg: #070c10; --bg2: #0d151b; --panel: rgba(8, 14, 18, .86); --ink: #dff4f2; --mute: #8fb4b5; --acc: #ff3b3b; --acc2: #3ef0d4; --on-acc: #070c10;
+  --line: rgba(62, 240, 212, .28); --r: 0; --hfont: "Share Tech Mono", ui-monospace, monospace; }
+body.t-neon { background-image: linear-gradient(rgba(7, 12, 16, .45), rgba(7, 12, 16, .8)), url("/media/team/bg-stgrikus.jpg"); }
+.t-neon .person { border-left: 3px solid var(--acc); box-shadow: 0 0 0 1px var(--line), 0 0 40px rgba(255, 59, 59, .12); }
+.t-neon .person h2 { color: var(--acc); text-shadow: 0 0 12px rgba(255, 59, 59, .8), 0 0 32px rgba(255, 59, 59, .4); letter-spacing: .06em; }
+.t-neon .person h3 { color: var(--acc2); font-family: var(--hfont); }
+.t-neon .roles li { border-color: var(--acc2); color: var(--acc2); }

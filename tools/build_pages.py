@@ -27,6 +27,9 @@ FONTS = {
     "t-whom": "family=Pixelify+Sans:wght@500;700&family=Sora:wght@300;400;600",
     "t-bone": "family=Sora:wght@400;600",
     "t-tot": "family=Anton&family=Barlow:wght@400;600;700",
+    "t-vapor": "family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=VT323&family=Sora:wght@300;400;600",
+    "t-cozy": "family=Patrick+Hand&family=Nunito:wght@400;600;700",
+    "t-neon": "family=Share+Tech+Mono&family=Sora:wght@300;400;600",
     "t-team": "family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Sora:wght@300;400;600",
 }
 
@@ -74,13 +77,17 @@ def head(title, desc, theme, depth=1):
 
 
 def bar(slug):
-    nav = "".join(f'<a href="{E(h)}"{" aria-current=page" if s == slug else ""}>{E(l)}</a>' for l, h, s in NAV)
-    return f'<header class="bar"><div class="wrap"><a class="home" href="https://dreamingsaints.com/">Dreaming Saints</a><nav aria-label="Projects">{nav}</nav></div></header>'
+    return '<header class="bar"><div class="wrap"><a class="home" href="https://dreamingsaints.com/">Dreaming Saints</a></div></header>'
+
+
+TEAM_LINKS = [("StCost", "stcost"), ("StTaya", "sttaya"), ("StGrikus", "stgrikus")]
 
 
 def foot():
-    return ('<footer class="foot"><div class="wrap"><span>Dreaming Saints · independent game studio</span>'
-            f'<span><a href="https://dreamingsaints.com/">Home</a> · <a href="https://dreamingsaints.com/team/">Team</a> · <a href="{BLOG}">Blog</a> · '
+    team = " · ".join(f'<a href="https://dreamingsaints.com/team/{i}/">{n}</a>' for n, i in TEAM_LINKS)
+    return ('<footer class="foot"><div class="wrap"><span class="mark"><i class="star"></i>Dreaming Saints<i class="star"></i></span>'
+            f'<span>Team: {team}</span>'
+            f'<span><a href="https://dreamingsaints.com/">Home</a> · <a href="{BLOG}">Blog</a> · '
             f'<a href="{DISCORD}">Discord</a> · <a href="mailto:dreamingsaints@gmail.com">dreamingsaints@gmail.com</a></span></div></footer>')
 
 
@@ -209,7 +216,7 @@ GAMES = [
             ("N-zCMAecTI0", "Waving grass"), ("gg-_3pMDA0I", "Waving mushrooms"), ("n0jKxL-CHQ4", "Lizards"),
             ("OJYigNQ8fgo", "Last Run"), ("ts_cCcOBKy4", "Sector Vector"), ("lZTQsbYYfBE", "Orbital Golf"), ("b8-Iu6Ji45U", "Space Leap"),
             ("p41EqVfEB1o", "Airbot"), ("pNqxOkKFNx0", "Hackout"), ("_b0kXaegaKI", "Deep Collapse"), ("Jfl0jrlC9B8", "Cargo Convoy")],
-    facts=[("Status", "In development"), ("Players", "Solo or co-op"), ("Platform", "Windows, Steam"), ("Made with", "Unity, FMOD")],
+    facts=[("Status", "In development"), ("Players", "Solo or co-op"), ("Platform", "Windows, Steam")],
     tags=["Open World", "Co-op", "PvE", "First-Person", "Shooter", "Sandbox", "Exploration", "Physics", "Atmospheric", "Stylized"],
     links=[
       ("Play and follow", [("Steam", STEAM(2980830), "Wishlist"), ("Discord", DISCORD, "Chat and playtests"),
@@ -247,7 +254,7 @@ GAMES = [
       ("Co-op", "Friends join over Steam or a home network. One drives, one shoots, one runs the cargo."),
     ],
     says=[(["The corporations are draining these worlds dry. New tech and rot are racing to take what's left. You drive the truck."], "The story")],
-    facts=[("Status", "In development"), ("Players", "Solo or co-op"), ("Platform", "Windows, Steam"), ("Made with", "Our own engine")],
+    facts=[("Status", "In development"), ("Players", "Solo or co-op"), ("Platform", "Windows, Steam")],
     tags=["Top-Down Shooter", "Vehicular Combat", "Pixel Graphics", "Co-op", "Post-apocalyptic", "PvE", "Sci-fi"],
     links=[
       ("Play and follow", [("Steam", STEAM(5448880), "Wishlist"), ("Wiki", "https://wiki.dreamingsaints.com/", ""), ("Discord", DISCORD, "")]),
@@ -282,7 +289,7 @@ GAMES = [
             ("TtqNIkhEeYQ", "Party Race"), ("q2tGz_MaAeg", "The balls"), ("GJ-0QLbm35E", "Then and now"),
             ("s6cNTiVqtdE", "Shortcuts"), ("T9NxPA8DNJE", "Demo launch"), ("-A4j29srJRw", "Rolling on glass"),
             ("hcLn9CkAoVE", "The impossible jump"), ("Ldg7MMFYDAQ", "Stunts"), ("yDYauhWg0bw", "Boosting together")],
-    facts=[("Status", "Free demo out now"), ("Players", "Solo or online co-op"), ("Platform", "Windows, Steam"), ("Made with", "Unity")],
+    facts=[("Status", "Free demo out now"), ("Players", "Solo or online co-op"), ("Platform", "Windows, Steam")],
     tags=["3D Platformer", "Physics", "Online Co-Op", "Racing", "Level Editor", "Precision Platformer", "Collectathon", "Colorful", "Cute", "Party Game"],
     links=[
       ("Play", [("Free demo", STEAM(5011940), "Steam"), ("Full game", STEAM(4967660), "Wishlist on Steam"), ("Discord", DISCORD, "Playtests"),
@@ -313,7 +320,7 @@ GAMES = [
       ("Your way", "A calm colony, or total lawn chaos."),
     ],
     says=[(["Inspired by RimWorld, I wanted my own little colony to watch. Tiny creatures dig up the lawn, you play God, grow carrots, and help them multiply."], "StCost")],
-    facts=[("Status", "Out now"), ("Players", "Solo"), ("Platform", "Windows, Steam"), ("Made with", "MonoGame, C#")],
+    facts=[("Status", "Out now"), ("Players", "Solo"), ("Platform", "Windows, Steam")],
     tags=["Life Sim", "Sandbox", "Colony Sim", "Idler", "God Game", "Relaxing", "Pixel Graphics", "Cute"],
     links=[("Play", [("Steam", STEAM(3600250), ""), ("Discord", DISCORD, "")])],
   ),
@@ -332,7 +339,7 @@ GAMES = [
     ],
     says=[(["Making VR physics like BONEWORKS was hard, and I learned a lot of math. The physics is clunky, but climbing was fun when it worked.",
             "My first real C# game. StTaya made her first 3D models for it. One day we'll come back to it."], "StCost")],
-    facts=[("Status", "Free demo"), ("Players", "Solo"), ("Platform", "SteamVR"), ("Made with", "Unity")],
+    facts=[("Status", "Free demo"), ("Players", "Solo"), ("Platform", "SteamVR")],
     tags=["VR", "Physics", "Puzzle Platformer", "Climbing", "Dark Humor", "Surreal"],
     links=[("Play", [("Steam", STEAM(1775350), "Free demo"), ("Discord", DISCORD, "")])],
     posts=[post(34, "How COLLAPSE MACHINE came to be, with RISING BONEvR on the way")],
@@ -362,6 +369,7 @@ GAMES = [
 NO_AI = [  # the pages carry no mentions of AI tools' agents
     ("AI code editor used to write and ship the games and this site.", "Code editor."),
     (" Extra plus is the agent with a large number of models that always helps bring an idea to life.", ""),
+    (" Made in 1 month with MonoGame in C#.", " Made in 1 month."),   # no tools named on the site
 ]
 OLD_BLOG = ("https://dreamingsaints.github.io/blog/", BLOG)
 GAME_PAGES = {"2980830": URL["collapse-machine"], "4967660": URL["ball-aqua"], "3600250": URL["whomers-ate-my-lawn"], "1775350": URL["rising-bonevr"]}
@@ -391,7 +399,7 @@ def inline(parts):
             continue
         url = our_page(url) or url
         tip = clean(p.get("says") or p.get("desc") or "")
-        out += f'<a href="{E(url)}" title="{E(tip)}">{E(p["label"])}</a>'
+        out += f'<a href="{E(url)}"{f' data-tip="{E(tip)}"' if tip else ""}>{E(p["label"])}</a>'
     return out
 
 
@@ -407,6 +415,14 @@ def local(u):
     return "/media/team/" + LOCAL[u] if u in LOCAL else u   # root path: works from /team/ and /team/<id>/
 
 
+def studio_notes():
+    t = json.load(open(os.path.join(os.path.dirname(__file__), "team.json"), encoding="utf-8"))
+    return {(our_page(x.get("url")) or x.get("url")): (clean(x["says"]), "StCost") for x in t["studio"] if isinstance(x, dict) and x.get("says")}
+
+
+STUDIO_NOTES = studio_notes()
+
+
 def pick(it, who):
     """a favourite: just its picture; the name, and the member's own note if any, show on hover or tap"""
     url = our_page(it.get("url")) or clean(it.get("url", ""))
@@ -414,6 +430,8 @@ def pick(it, who):
     src = art if "steamstatic" in art and "/apps/" in art else (it.get("img") or art)   # Steam games: the wide header, logo uncropped
     name = it.get("title") or it["label"]
     says = clean(it.get("says", ""))
+    if not says and url in STUDIO_NOTES:
+        says, who = STUDIO_NOTES[url]
     icon = any(k in src for k in ("simpleicons", "favicon", ".ico", "logo", ".svg"))
     note = f'<span class="say"><b>{E(who)} says</b> {E(says)}</span>' if says else ""
     cls = "pick" + (" has-note" if says else "") + (" icon" if icon else "")
@@ -425,8 +443,9 @@ def person(p):
     who = p["name"]
     frame = f'<img class="frame" src="{E(local(p["frame"]))}" alt="" referrerpolicy="no-referrer">' if p.get("frame") else ""
     roles = "".join(f"<li>{E(r)}</li>" for r in p["roles"])
-    tops = "".join(pick(t, who) for t in p["tops"])
     secs = {s["label"]: s for s in p["sections"]}
+    tools = {i["label"] for i in secs.get("Tools", {"items": []})["items"]}
+    tops = "".join(pick(t, who) for t in p["tops"] if t["label"] not in tools)
     blocks = ""
     for key in ("About", "Likes", "Coffee"):
         s = secs.get(key)
@@ -439,52 +458,105 @@ def person(p):
     media = secs.get("Media")
     links = "".join(f'<a href="{E(clean(i["url"]))}">{E(i["label"])}</a>' for i in media["items"]) if media else ""
     grids = ""
-    for key, title in (("Games", "Games"), ("Music", "Music"), ("Movies/series/cartoons", "Movies, series, cartoons"), ("Tools", "Tools")):
+    for key, title in (("Games", "Games"), ("Music", "Music"), ("Movies/series/cartoons", "Movies, series, cartoons")):
         s = secs.get(key)
         if s and s["items"]:
-            grids += f'<details class="grid-sec"{" open" if key in ("Games", "Tools") else ""}><summary><h3>{E(title)}</h3></summary><ul class="picks k-{key.split("/")[0].lower()}">{"".join(pick(i, who) for i in s["items"])}</ul></details>'
+            grids += f'<details class="grid-sec"{" open" if key == "Games" else ""}><summary><h3>{E(title)}</h3></summary><ul class="picks k-{key.split("/")[0].lower()}">{"".join(pick(i, who) for i in s["items"])}</ul></details>'
     return f"""<article class="person" id="{E(p["id"])}">
   <header class="who"><span class="ava"><img src="{E(local(p["avatar"]))}" alt="{E(who)}" referrerpolicy="no-referrer">{frame}</span>
     <div><h2>{E(who)}</h2><ul class="roles">{roles}</ul>{f'<p class="links">{links}</p>' if links else ""}</div></header>
+  {PARTNER.get(p["id"], "")}
   <div class="tops"><h3>Top picks</h3><ul class="picks">{tops}</ul></div>
   <div class="secs">{blocks}</div>
   {grids}
 </article>"""
 
 
-PORTFOLIO = f"""<article class="person extra" id="work">
-  <header class="who"><div><h2>Other work</h2><p class="muted">StCost's day job is hired web work. Games are Dreaming Saints, paid from his own wallet.</p>
-  <p class="links"><a href="https://github.com/StCost">GitHub</a><a href="https://www.linkedin.com/in/stcost/">LinkedIn</a><a href="https://www.upwork.com/freelancers/~016cc48cc2ef9a2774">Upwork</a></p></div></header>
-  <div class="secs"><div class="sec"><h3>Biggest project: business lending platform</h3>
-    <p><b>Senior Frontend Engineer, June 2024 – December 2026.</b> Fintech, fully remote team. The web apps of a large business lending platform:
-    borrower application, underwriting, partner, funder and an encrypted document vault, later moved to micro-frontends on a shared design system.</p>
-    <ul class="list">
-    <li>~3,300 commits across ~19 repositories, about 100 tickets, 8 portals and products.</li>
-    <li>New borrower onboarding with Plaid, Persona and DocuSign, and in-app guided tours in English and Spanish.</li>
-    <li>One sign-in experience across five apps, built as shared design-system components.</li>
-    <li>Helped move the platform to micro-frontends (Module Federation, shared SDK).</li>
-    <li>React, TypeScript, Vite, TanStack Query, Tailwind, Radix UI, Vitest, Playwright, AG Grid.</li></ul>
-    <p><a href="{BLOG}{SLUGS[125]}/">The full write-up</a></p></div>
-  <div class="sec"><h3>Other projects</h3><ul class="list">
-    <li><a href="https://github.com/StCost/lifeinvader">Lifeinvader</a>: a social network for a GTA 5 role-play server. The server is gone; the code is public.</li>
-    <li><a href="https://stcost.github.io/text-roleplay">TRP: Text Role Play</a>: a text adventure engine (inventory, perks, stats) on a Fallout PnP ruleset.</li>
-    <li>A Mad Max survival mode for a FiveM role-play server, 32 players: loot reset weekly, cars and tuning saved on the server.</li>
-    <li>Before that: C++ terminal racing games at university, and a Hotline Miami-like Unity prototype.</li></ul></div>
-  <details class="grid-sec"><summary><h3>Hired web work</h3></summary><ul class="list">
-    <li><b>2018</b> Stripe payments: token, customer, charge, deployed on the client's machine over a shared screen.</li>
-    <li><b>2018</b> Dental clinic admin: clients, doctors, appointments, a tooth-shaped checkbox grid. React, MobX, TypeScript, Ant Design, GraphQL.</li>
-    <li><b>2019</b> Hotel staff UI from Figma: reservations, rooms, guests. React, SASS.</li>
-    <li><b>2019</b> Analytics widget kit: an npm package of charts. React, BizCharts, Ant Design.</li>
-    <li><b>2020</b> IVF report API: JSON in, PDF out. React-pdf, Node, Express, serverless.</li>
-    <li><b>2020</b> Car rental service: maps, tables, charts, offer cart. React, TypeScript, Redux, Tailwind, Leaflet, Jest.</li>
-    <li><b>2021</b> Factory CRM: 10+ microservices, internal libraries, PWA, performance. React, Redux, Recoil, Material UI.</li>
-    <li><b>2021</b> Atlassian gadgets: task-time analytics widgets. Atlaskit, React, Redux, VictoryCharts.</li>
-    <li><b>2022</b> Task manager with rewards: tickets that pay money, time off or a gift. React, TypeScript, Stripe, Plaid, Vercel.</li>
-    <li><b>2022</b> Restaurant point of sale: tablet orders, payments, custom orders.</li>
-    <li><b>2024</b> Insurance arbitration: led the frontend team. Next.js, TypeScript, Tailwind, shadcn, NextAuth, Zustand.</li>
-    <li><b>2020</b> Bachelor, Software Engineering.</li></ul>
-    <p class="muted">Now Team Lead at <a href="https://theevenstar.net">The Evenstar</a>.</p></details></div>
-</article>"""
+ICON = {  # commercial work, hobby projects, study
+    "paid": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6.5v11M15 9.2c-.6-.9-1.7-1.4-3-1.4-1.8 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.3-3.1 2.3-1.4 0-2.6-.6-3.2-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    "hobby": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 3.9 4.8l-.9 4.3a2.2 2.2 0 0 1-3.8 1L14 15.8h-4l-2.2 2.3a2.2 2.2 0 0 1-3.8-1l-.9-4.3A4 4 0 0 1 7 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 10.5v3M6.5 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.5" cy="11" r="1.1" fill="currentColor"/><circle cx="17.3" cy="13.2" r="1.1" fill="currentColor"/></svg>',
+    "study": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 11v4.2c0 1.5 2.5 2.8 5.5 2.8s5.5-1.3 5.5-2.8V11M21.5 9v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+}
+KIND = {"paid": "Commercial", "hobby": "Hobby", "study": "Study"}
+
+WORK = [  # newest first: (years, kind, name, details html)
+    ("2024–2026", "paid", "Business lending platform",
+     "<p><b>Senior Frontend Engineer</b> on a fintech platform for business loans, in a fully remote team across the US, India and Ukraine. "
+     "I built and ran its web apps: the borrower application, underwriting, partner and funder portals, and an encrypted document vault. "
+     "Then I moved the platform from one big React app to micro-frontends on a shared design system.</p><ul class=list>"
+     "<li>The new borrower onboarding: a loan application built from backend config, with autosave, pre-filled data to verify, owners, "
+     "Plaid bank linking, Persona ID checks, DocuSign, and automated recommendations after review.</li>"
+     "<li>Guided in-app tours through the whole application, in English and Spanish, with styles stakeholders could switch.</li>"
+     "<li>One sign-in for every product: I turned five different sign-in, SMS-code and invite screens into shared design-system components and moved each app onto them.</li>"
+     "<li>The micro-frontend shell, a platform SDK and a mock backend; session handoff between the old and new portals.</li>"
+     "<li>A vault where borrowers keep documents encrypted in the browser and share them with lenders by consent.</li>"
+     "<li>The legacy borrower app and the underwriter tool kept running: AG Grid dashboards, SpreadJS, payment collection.</li></ul>"
+     "<p class=stack>React, TypeScript, Vite, Module Federation, TanStack Query, Tailwind, Radix UI, i18next, Vitest, Playwright, AG Grid, GitHub Actions, AWS</p>"),
+    ("2026", "hobby", "NFS Most Wanted Together",
+     '<p>A co-op career mod for Need for Speed: Most Wanted (2005): free roam, races, Blacklist rivals and police chases with friends. <a href="https://mwt.dreamingsaints.com/">Site</a></p>'),
+    ("2026", "hobby", "Total Overdose Together",
+     '<p>Co-op for Total Overdose: two players in the same story, missions, enemies and cars. <a href="https://tot.dreamingsaints.com/">Site</a></p>'),
+    ("2026", "hobby", "COLLAPSE MACHINE 2D",
+     '<p>A co-op top-down convoy shooter on our own engine. <a href="https://cm2d.dreamingsaints.com/">Site</a></p>'),
+    ("2026", "hobby", "Ball-Aqua",
+     '<p>A tropical ball-rolling platformer with online co-op and a level editor. Free demo on Steam. <a href="https://ballaqua.dreamingsaints.com/">Site</a></p>'),
+    ("2025", "hobby", "Whomers Ate My Lawn!",
+     '<p>A small colony sim, made in a month. Out on Steam. <a href="https://whomers.dreamingsaints.com/">Site</a></p>'),
+    ("2024", "paid", "Insurance arbitration",
+     "<p>Sign-in, organisations and users, signed offers and responses, CI/CD and linting rules.</p>"
+     "<p class=stack>Next.js, TypeScript, Tailwind, shadcn, NextAuth, Zustand</p>"),
+    ("2022", "paid", "Restaurant point of sale",
+     "<p>Tablet orders, payments, customer lookup and custom orders.</p><p class=stack>React, TypeScript, Material UI, Redux</p>"),
+    ("2022", "paid", "Task manager with rewards",
+     "<p>Built from scratch: auth, organisations, teams, invites, CI/CD. Each ticket could pay money, time off or a gift.</p>"
+     "<p class=stack>React, TypeScript, Stripe, Plaid, Vercel</p>"),
+    ("2021–now", "hobby", "COLLAPSE MACHINE",
+     '<p>Our main game: a tesla-punk co-op open-world immersive sim. <a href="https://cm.dreamingsaints.com/">Site</a></p>'),
+    ("2021", "hobby", "RISING BONEvR",
+     '<p>A physics VR climb out of hell. My first proper C# game; free demo on Steam. <a href="https://bonevr.dreamingsaints.com/">Site</a></p>'),
+    ("2021", "paid", "Atlassian gadgets",
+     "<p>Task-time analytics widgets: more filters, fewer clicks, clearer errors.</p><p class=stack>Atlaskit, React, Redux, VictoryCharts, TypeScript</p>"),
+    ("2021", "paid", "Factory CRM",
+     "<p>A large system of microservices: bugs across service boundaries, docs, internal libraries, a broken PWA, old packages, performance.</p>"
+     "<p class=stack>React, Redux, Recoil, Material UI</p>"),
+    ("2020", "paid", "Car rental service",
+     "<p>UI and UX, maps, tables, charts, an offer cart, unit tests.</p><p class=stack>React, TypeScript, Redux, Tailwind, Leaflet, Jest</p>"),
+    ("2020", "paid", "IVF report API",
+     "<p>JSON in, PDF out: charts, tables, images, validation and tests.</p><p class=stack>React-pdf, Node, Express, serverless</p>"),
+    ("2020", "hobby", "TRP: Text Role Play",
+     '<p>A text adventure engine with inventory, perks and stats on a Fallout tabletop ruleset. <a href="https://stcost.github.io/text-roleplay">Play it</a></p>'),
+    ("2020", "study", "Bachelor, Software Engineering",
+     "<p>C++ terminal games, then FiveM role-play, then React. Most of the useful work was self-taught.</p>"),
+    ("2019", "paid", "Analytics widget kit",
+     "<p>An npm package of reusable charts: bug fixes, new chart types, smaller bundle, Redux cleanup.</p><p class=stack>React, BizCharts, Ant Design</p>"),
+    ("2019", "paid", "Hotel staff UI",
+     "<p>From Figma to a working app: reservations, rooms, guests.</p><p class=stack>React, SASS</p>"),
+    ("2018", "paid", "Dental clinic admin",
+     "<p>A CRM for clients, doctors and appointments, with a tooth-shaped checkbox grid so a doctor can mark which tooth had work.</p>"
+     "<p class=stack>React, MobX, TypeScript, Ant Design, GraphQL</p>"),
+    ("2018", "paid", "Stripe payments",
+     "<p>A one-day job: token, customer, charge, deployed on the client's machine over a shared screen.</p>"),
+    ("2018", "hobby", "Lifeinvader",
+     '<p>A social network for a GTA 5 role-play server. The server is gone; the code is public. <a href="https://github.com/StCost/lifeinvader">Code</a></p>'),
+    ("2016–2018", "hobby", "Mad Max survival server",
+     "<p>A Mad Max survival mode for a FiveM role-play server: loot reset every week, cars and tuning saved on the server, a full server most evenings.</p>"),
+    ("2016", "hobby", "First games",
+     "<p>C++ terminal racing games at university, and a Hotline Miami-like prototype.</p>"),
+]
+
+
+def work_row(years, kind, name, details):
+    return (f'<li><details class="job {kind}"><summary><span class="kind" data-tip="{KIND[kind]}">{ICON[kind]}</span>'
+            f'<span class="yrs">{E(years)}</span><span class="nm">{E(name)}</span></summary><div class="job-body">{details}</div></details></li>')
+
+
+PORTFOLIO = f"""<details class="person extra work" id="work" open>
+  <summary><h2>Other work</h2><span class="hint">Hired web work and our own projects, newest first</span></summary>
+  <p class="muted">StCost's day job is hired web work; today he is a team lead at <a href="https://theevenstar.net">The Evenstar</a>, a web agency. The games are Dreaming Saints, paid from his own wallet.</p>
+  <p class="legend"><span class="paid">{ICON["paid"]} Commercial</span><span class="hobby">{ICON["hobby"]} Hobby</span><span class="study">{ICON["study"]} Study</span></p>
+  <ol class="timeline">{"".join(work_row(*w) for w in WORK)}</ol>
+  <p class="links"><a href="{BLOG}{SLUGS[125]}/">Detailed blog post</a><a href="https://github.com/StCost">GitHub</a><a href="https://www.linkedin.com/in/stcost/">LinkedIn</a><a href="https://www.upwork.com/freelancers/~016cc48cc2ef9a2774">Upwork</a></p>
+</details>"""
 
 
 def team_json():
@@ -501,32 +573,39 @@ def card(p):
     """short card on /team/: face, name, roles, top picks; the whole card opens the member's own page"""
     frame = f'<img class="frame" src="{E(local(p["frame"]))}" alt="">' if p.get("frame") else ""
     roles = "".join(f"<li>{E(r)}</li>" for r in p["roles"])
-    tops = "".join(f'<li{" class=icon" if any(k in top_src(t) for k in ("simpleicons", "favicon", ".ico", "logo", ".svg")) else ""}><img src="{E(local(top_src(t)))}" alt="{E(t.get("title") or t["label"])}" loading="lazy"></li>' for t in p["tops"])
+    tools = {i["label"] for s in p["sections"] if s["label"] == "Tools" for i in s["items"]}
+    tops = "".join(f'<li{" class=icon" if any(k in top_src(t) for k in ("simpleicons", "favicon", ".ico", "logo", ".svg")) else ""}><img src="{E(local(top_src(t)))}" alt="{E(t.get("title") or t["label"])}" loading="lazy"></li>' for t in p["tops"] if t["label"] not in tools)
     return (f'<a class="member" href="/team/{E(p["id"])}/"><span class="ava"><img src="{E(local(p["avatar"]))}" alt="">{frame}</span>'
             f'<span class="m-body"><b>{E(p["name"])}</b><ul class="roles">{roles}</ul><ul class="m-tops">{tops}</ul>'
             f'<span class="more">Open page →</span></span></a>')
 
 
-def team_page():
-    t, people = team_json()
-    story = inline(t["studio"])
-    out = [head("Team · Dreaming Saints", "The people of Dreaming Saints.", "t-team"),
-           '<body class="t-team">', bar("team"), "<main>",
-           '<section class="hero"><div class="wrap"><p class="kicker">Dreaming Saints</p><h1>The <em>team</em></h1>'
-           f'<p class="lead">{story}</p></div></section>',
-           '<section class="block"><div class="wrap members">',
-           card(people["stcost"]), '<p class="engaged" title="Engaged"><span>engaged</span></p>', card(people["sttaya"]), card(people["stgrikus"]),
-           "</div></section>", "</main>", foot(), "</body>", "</html>"]
-    return "\n".join(out)
+TEAM_REDIRECT = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Team · Dreaming Saints</title>
+<link rel="canonical" href="https://dreamingsaints.com/#team"><meta http-equiv="refresh" content="0; url=/#team">
+<script>location.replace("/#team")</script></head>
+<body><p><a href="/#team">The team is on the home page.</a></p></body></html>
+"""
+
+MEMBER_THEME = {"stcost": "t-vapor", "sttaya": "t-cozy", "stgrikus": "t-neon"}
+
+# the engaged couple: each page carries a bar that links to the other
+PARTNER = {
+    "stcost": '<a class="partner" href="/team/sttaya/"><span class="rings" aria-hidden="true"></span><span>Engaged to</span>'
+              '<img src="/media/team/afa2d758296a.jpg" alt=""><b>StTaya</b></a>',
+    "sttaya": '<a class="partner" href="/team/stcost/"><span class="rings" aria-hidden="true"></span><span>Engaged to</span>'
+              '<img src="/media/team/6cc36612457e.jpg" alt=""><b>StCost</b></a>',
+}
 
 
 def member_page(pid):
     t, people = team_json()
     p = people[pid]
     others = "".join(card(o) for k, o in people.items() if k != pid)
-    out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {", ".join(p["roles"])}. Dreaming Saints.', "t-team", 2),
-           '<body class="t-team">', bar("team"), "<main>",
-           '<section class="block first"><div class="wrap"><p class="back"><a href="/team/">← The team</a></p>',
+    th = MEMBER_THEME[pid]
+    out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {", ".join(p["roles"])}. Dreaming Saints.', th, 2),
+           f'<body class="t-team {th}">', bar("team"), "<main>",
+           '<section class="block first"><div class="wrap">',
            person(p), PORTFOLIO if pid == "stcost" else "",
            f'<h2 class="also">Also in the team</h2><div class="members two">{others}</div>',
            "</div></section>", "</main>", foot(), '<script src="/pages.js" defer></script>', "</body>", "</html>"]
@@ -546,7 +625,7 @@ for g in GAMES:   # each game is its own site: its repo gets the page, the share
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(d, f))
     print("wrote", d)
 os.makedirs(os.path.join(ROOT, "team"), exist_ok=True)
-open(os.path.join(ROOT, "team", "index.html"), "w", encoding="utf-8", newline="\n").write(team_page())
+open(os.path.join(ROOT, "team", "index.html"), "w", encoding="utf-8", newline="\n").write(TEAM_REDIRECT)
 for pid in team_json()[1]:
     os.makedirs(os.path.join(ROOT, "team", pid), exist_ok=True)
     open(os.path.join(ROOT, "team", pid, "index.html"), "w", encoding="utf-8", newline="\n").write(member_page(pid))
