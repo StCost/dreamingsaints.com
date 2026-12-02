@@ -396,7 +396,7 @@ GAMES = [
     posts=[post(34, "How COLLAPSE MACHINE came to be, with RISING BONEvR on the way")],
   ),
   dict(
-    slug="total-overdose-together", theme="t-tot", name="Total Overdose Together", logo="logo.png", shots=8,
+    slug="total-overdose-together", theme="t-tot", name="Total Overdose Together", logo="logo.png", shots=3,
     team=[M("stcost", "Reverse engineering, netcode")],
     status="Mod · free",
     tagline="Co-op for Total Overdose",
