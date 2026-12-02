@@ -60,3 +60,17 @@ for (const li of document.querySelectorAll(".pick")) {
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".pick")) document.querySelectorAll(".pick.open").forEach((o) => o.classList.remove("open"));
 });
+
+// download button: hidden until the GitHub repo has a public release, then it shows the version and links the file
+for (const a of document.querySelectorAll("[data-release]")) {
+  fetch(`https://api.github.com/repos/${a.dataset.release}/releases/latest`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (!j) return;
+      const f = (j.assets || []).find((x) => x.name === a.dataset.asset);
+      if (!f) a.href = j.html_url;
+      a.querySelector("[data-ver]").textContent = j.tag_name || "";
+      a.hidden = false;
+    })
+    .catch(() => {});
+}

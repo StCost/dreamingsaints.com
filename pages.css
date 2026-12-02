@@ -38,6 +38,7 @@ h1, h2, h3 { font-family: var(--hfont); text-transform: var(--hcase); letter-spa
 .hero .lead { max-width: 640px; margin: 14px 0 0; color: var(--ink); font-size: 17px; }
 .pill { display: inline-block; margin: 0 0 18px; padding: 4px 12px; border: 1px solid var(--acc); border-radius: var(--r); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); background: color-mix(in srgb, var(--bg) 70%, transparent); }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+[hidden] { display: none !important; }
 .btn { display: inline-block; padding: 12px 22px; border-radius: var(--r); border: 1px solid var(--acc); font: 600 13px var(--bfont); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: color-mix(in srgb, var(--bg) 60%, transparent); }
 .btn.main { background: var(--acc); color: var(--on-acc); }
 .btn:hover { text-decoration: none; filter: brightness(1.12); }
