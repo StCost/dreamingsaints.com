@@ -271,3 +271,23 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
   .picks.k-music { grid-template-columns: repeat(3, 1fr); }
   .picks.k-movies { grid-template-columns: repeat(4, 1fr); }
 }
+/* team overview: one short card per member, opening their own page */
+.members { display: grid; gap: 14px; }
+.members.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.member { display: flex; gap: 22px; align-items: center; padding: clamp(16px, 3vw, 28px); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); transition: border-color .2s, transform .2s; }
+.member:hover { text-decoration: none; border-color: var(--acc); transform: translateY(-2px); }
+.member b { display: block; font: 600 clamp(32px, 4.5vw, 46px)/1.1 var(--hfont); color: var(--acc); }
+.m-body { flex: 1; min-width: 0; }
+.m-tops { list-style: none; display: flex; gap: 6px; margin: 12px 0 0; padding: 0; }
+.m-tops li { flex: 0 1 96px; min-width: 0; aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: #0b1230; }
+.m-tops img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.member .more { display: block; margin-top: 12px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+.members .engaged { margin: -8px 0; }
+.block.first { padding-top: 28px; }
+.back { margin: 0 0 16px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.back a, .also { color: var(--acc); }
+.also { font: 500 clamp(26px, 3.5vw, 34px) var(--hfont); margin: 40px 0 14px; }
+@media (max-width: 620px) {
+  .member { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+.m-tops li.icon img { object-fit: contain; padding: 16%; }

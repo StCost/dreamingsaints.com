@@ -404,7 +404,7 @@ LOCAL = json.load(open(_IM, encoding="utf-8")) if os.path.exists(_IM) else {}
 
 def local(u):
     """the copy in media/team when there is one"""
-    return "../media/team/" + LOCAL[u] if u in LOCAL else u
+    return "/media/team/" + LOCAL[u] if u in LOCAL else u   # root path: works from /team/ and /team/<id>/
 
 
 def pick(it, who):
@@ -442,10 +442,10 @@ def person(p):
     for key, title in (("Games", "Games"), ("Music", "Music"), ("Movies/series/cartoons", "Movies, series, cartoons"), ("Tools", "Tools")):
         s = secs.get(key)
         if s and s["items"]:
-            grids += f'<details class="grid-sec"{" open" if key in ("Games", "Tools") else ""}><summary><h3>{E(title)}</h3><span>{len(s["items"])}</span></summary><ul class="picks k-{key.split("/")[0].lower()}">{"".join(pick(i, who) for i in s["items"])}</ul></details>'
+            grids += f'<details class="grid-sec"{" open" if key in ("Games", "Tools") else ""}><summary><h3>{E(title)}</h3></summary><ul class="picks k-{key.split("/")[0].lower()}">{"".join(pick(i, who) for i in s["items"])}</ul></details>'
     return f"""<article class="person" id="{E(p["id"])}">
   <header class="who"><span class="ava"><img src="{E(local(p["avatar"]))}" alt="{E(who)}" referrerpolicy="no-referrer">{frame}</span>
-    <div><h2><a href="#{E(p["id"])}">{E(who)}</a></h2><ul class="roles">{roles}</ul>{f'<p class="links">{links}</p>' if links else ""}</div></header>
+    <div><h2>{E(who)}</h2><ul class="roles">{roles}</ul>{f'<p class="links">{links}</p>' if links else ""}</div></header>
   <div class="tops"><h3>Top picks</h3><ul class="picks">{tops}</ul></div>
   <div class="secs">{blocks}</div>
   {grids}
@@ -460,7 +460,7 @@ PORTFOLIO = f"""<article class="person extra" id="work">
     <li><a href="https://stcost.github.io/text-roleplay">TRP: Text Role Play</a>: a text adventure engine (inventory, perks, stats) on a Fallout PnP ruleset.</li>
     <li>A Mad Max survival mode for a FiveM role-play server, 32 players: loot reset weekly, cars and tuning saved on the server.</li>
     <li>Before that: C++ terminal racing games at university, and a Hotline Miami-like Unity prototype.</li></ul></div>
-  <details class="grid-sec"><summary><h3>Hired web work, 2018–2024</h3><span>12</span></summary><ul class="list">
+  <details class="grid-sec"><summary><h3>Hired web work</h3></summary><ul class="list">
     <li><b>2018</b> Stripe payments: token, customer, charge, deployed on the client's machine over a shared screen.</li>
     <li><b>2018</b> Dental clinic admin: clients, doctors, appointments, a tooth-shaped checkbox grid. React, MobX, TypeScript, Ant Design, GraphQL.</li>
     <li><b>2019</b> Hotel staff UI from Figma: reservations, rooms, guests. React, SASS.</li>
@@ -477,18 +477,49 @@ PORTFOLIO = f"""<article class="person extra" id="work">
 </article>"""
 
 
-def team_page():
+def team_json():
     t = json.load(open(os.path.join(os.path.dirname(__file__), "team.json"), encoding="utf-8"))
-    people = {p["id"]: p for p in t["people"]}
+    return t, {p["id"]: p for p in t["people"]}
+
+
+def top_src(t):
+    art = t.get("art") or ""
+    return art if "steamstatic" in art and "/apps/" in art else (t.get("img") or art)
+
+
+def card(p):
+    """short card on /team/: face, name, roles, top picks; the whole card opens the member's own page"""
+    frame = f'<img class="frame" src="{E(local(p["frame"]))}" alt="">' if p.get("frame") else ""
+    roles = "".join(f"<li>{E(r)}</li>" for r in p["roles"])
+    tops = "".join(f'<li{" class=icon" if any(k in top_src(t) for k in ("simpleicons", "favicon", ".ico", "logo", ".svg")) else ""}><img src="{E(local(top_src(t)))}" alt="{E(t.get("title") or t["label"])}" loading="lazy"></li>' for t in p["tops"])
+    return (f'<a class="member" href="/team/{E(p["id"])}/"><span class="ava"><img src="{E(local(p["avatar"]))}" alt="">{frame}</span>'
+            f'<span class="m-body"><b>{E(p["name"])}</b><ul class="roles">{roles}</ul><ul class="m-tops">{tops}</ul>'
+            f'<span class="more">Open page →</span></span></a>')
+
+
+def team_page():
+    t, people = team_json()
     story = inline(t["studio"])
-    out = [head("Team · Dreaming Saints", "The people of Dreaming Saints and what they like: games, music, films, tools.", "t-team"),
+    out = [head("Team · Dreaming Saints", "The people of Dreaming Saints.", "t-team"),
            '<body class="t-team">', bar("team"), "<main>",
            '<section class="hero"><div class="wrap"><p class="kicker">Dreaming Saints</p><h1>The <em>team</em></h1>'
            f'<p class="lead">{story}</p></div></section>',
-           '<section class="block"><div class="wrap">',
-           f'<div class="couple">{person(people["stcost"])}<p class="engaged" title="Engaged"><span>engaged</span></p>{person(people["sttaya"])}</div>',
-           person(people["stgrikus"]), PORTFOLIO,
-           "</div></section>", "</main>", foot(), '<script src="../pages.js" defer></script>', "</body>", "</html>"]
+           '<section class="block"><div class="wrap members">',
+           card(people["stcost"]), '<p class="engaged" title="Engaged"><span>engaged</span></p>', card(people["sttaya"]), card(people["stgrikus"]),
+           "</div></section>", "</main>", foot(), "</body>", "</html>"]
+    return "\n".join(out)
+
+
+def member_page(pid):
+    t, people = team_json()
+    p = people[pid]
+    others = "".join(card(o) for k, o in people.items() if k != pid)
+    out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {", ".join(p["roles"])}. Dreaming Saints.', "t-team", 2),
+           '<body class="t-team">', bar("team"), "<main>",
+           '<section class="block first"><div class="wrap"><p class="back"><a href="/team/">← The team</a></p>',
+           person(p), PORTFOLIO if pid == "stcost" else "",
+           f'<h2 class="also">Also in the team</h2><div class="members two">{others}</div>',
+           "</div></section>", "</main>", foot(), '<script src="/pages.js" defer></script>', "</body>", "</html>"]
     return "\n".join(out)
 
 
@@ -506,4 +537,7 @@ for g in GAMES:   # each game is its own site: its repo gets the page, the share
     print("wrote", d)
 os.makedirs(os.path.join(ROOT, "team"), exist_ok=True)
 open(os.path.join(ROOT, "team", "index.html"), "w", encoding="utf-8", newline="\n").write(team_page())
+for pid in team_json()[1]:
+    os.makedirs(os.path.join(ROOT, "team", pid), exist_ok=True)
+    open(os.path.join(ROOT, "team", pid, "index.html"), "w", encoding="utf-8", newline="\n").write(member_page(pid))
 print("wrote team")
