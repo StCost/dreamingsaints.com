@@ -96,13 +96,8 @@ def bar(slug):
     return '<header class="bar"><div class="wrap"><a class="home" href="https://dreamingsaints.com/">Dreaming Saints</a></div></header>'
 
 
-TEAM_LINKS = [("StCost", "stcost"), ("StTaya", "sttaya"), ("StGrikus", "stgrikus")]
-
-
 def foot():
-    team = " · ".join(f'<a href="https://dreamingsaints.com/team/{i}/">{n}</a>' for n, i in TEAM_LINKS)
     return ('<footer class="foot"><div class="wrap"><span class="mark"><i class="star"></i>Dreaming Saints<i class="star"></i></span>'
-            f'<span>Team: {team}</span>'
             f'<span><a href="https://dreamingsaints.com/">Home</a> · <a href="{BLOG}">Blog</a> · '
             f'<a href="{DISCORD}">Discord</a> · <a href="mailto:dreamingsaints@gmail.com">dreamingsaints@gmail.com</a></span></div></footer>')
 
