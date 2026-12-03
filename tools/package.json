@@ -1,8 +1,10 @@
-﻿{
+{
   "private": true,
   "description": "Build tools for the site: bundles cosmos.js with three.js (node tools/bundle_cosmos.mjs).",
   "devDependencies": {
+    "chrome-launcher": "^1.1.2",
     "esbuild": "0.24.2",
+    "puppeteer-core": "^23.11.1",
     "three": "0.160.0"
   }
 }

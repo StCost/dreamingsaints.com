@@ -52,6 +52,8 @@ body::before { content: ""; position: absolute; top: 0; left: 0; right: 0; heigh
 }
 #cosmos { opacity: 0; transition: opacity .8s; }
 #cosmos.on { opacity: 1; }
+/* no 3D sky: a photo of the ring, added onto the still sky (cosmos.js stillRing) */
+.still-ring { position: absolute; z-index: 0; pointer-events: none; mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
 @media (prefers-reduced-motion: reduce) { #cosmos { transition: none; } }
 main, .foot { position: relative; z-index: 2; }
 

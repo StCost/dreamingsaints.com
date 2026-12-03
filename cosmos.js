@@ -5,19 +5,68 @@ import * as THREE from "three";
 
 const canvas = document.getElementById("cosmos");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// ?bake-ring=R or ?bake-ring=R,phone: only the ring, radius R px, centred, on nothing (tools/bake_ring.mjs photographs it)
+const bake = (() => {
+  const v = new URLSearchParams(location.search).get("bake-ring");
+  return v ? { R: +v.split(",")[0], narrow: v.includes("phone") } : null;
+})();
+
+// The circle around the hero text (kicker, title, text, buttons) in page pixels: the ring goes just outside it.
+function heroCircle() {
+  const hero = document.querySelector(".hero");
+  if (!hero) return null;
+  const boxes = [...hero.children].filter((e) => !e.classList.contains("scroll-hint")).map((e) => {
+    const r = document.createRange();
+    r.selectNodeContents(e);              // the text itself, not the full-width block
+    const b = r.getBoundingClientRect();
+    return { l: b.left, r: b.right, t: b.top + scrollY, b: b.bottom + scrollY };
+  }).filter((b) => b.r > b.l);
+  if (!boxes.length) return null;
+  const cx = innerWidth / 2;
+  const cy = (Math.min(...boxes.map((b) => b.t)) + Math.max(...boxes.map((b) => b.b))) / 2;
+  let R = 0;
+  for (const b of boxes) for (const x of [b.l, b.r]) for (const y of [b.t, b.b]) R = Math.max(R, Math.hypot(x - cx, y - cy));
+  return { cx, cy, R: R + 30 };           // clear space between the text and the ring, plus the crown stars
+}
+
+// Without the 3D sky: a photo of the same ring (media/sky/ring*.webp, made by tools/bake_ring.mjs), added onto the still sky.
+// The photo is on black and drawn with additive blending, as the 3D ring is. It is drawn in a canvas, not an <img>.
+function stillRing() {
+  if (canvas.dataset.halo === "off") return;
+  const RING = { desk: { src: "media/sky/ring.webp", K: 1.6 }, phone: { src: "media/sky/ring-phone.webp", K: 1.6 } };   // K: as in tools/bake_ring.mjs
+  const c = document.createElement("canvas");
+  c.className = "still-ring"; c.setAttribute("aria-hidden", "true");
+  let img = null, kind = "";
+  const draw = () => {
+    const h = heroCircle();
+    if (!h) return;
+    const k = innerWidth < 700 ? "phone" : "desk", r = RING[k];
+    if (k !== kind) { kind = k; img = new Image(); img.onload = draw; img.src = r.src; return; }
+    if (!img.complete || !img.naturalWidth) return;
+    const half = r.K * h.R, px = Math.min(devicePixelRatio, 2);
+    c.style.left = h.cx - half + "px"; c.style.top = h.cy - half + "px";
+    c.style.width = c.style.height = 2 * half + "px";
+    c.width = c.height = Math.round(2 * half * px);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    if (!c.isConnected) document.body.prepend(c);
+  };
+  draw();
+  addEventListener("resize", draw);
+  if (document.fonts) document.fonts.ready.then(draw);
+}
 
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance" });
 } catch {
-  canvas.remove(); // the still sky picture behind it (body::before) stays
+  canvas.remove(); stillRing(); // the still sky picture behind it (body::before) stays
   throw new Error("WebGL unavailable");
 }
 { // no GPU (WebGL drawn by the CPU): the 3D sky would freeze the page for seconds, so keep the still sky
   const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
   const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)) {
-    renderer.dispose(); canvas.remove();
+    renderer.dispose(); canvas.remove(); stillRing();
     throw new Error("software WebGL: " + name);
   }
 }
@@ -315,6 +364,7 @@ const streakGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),
 streakGeo.setAttribute("color", new THREE.Float32BufferAttribute([1, 0.95, 0.82, 0, 0, 0], 3));
 const streakMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending });
 const streak = new THREE.Line(streakGeo, streakMat);
+if (bake) for (const o of [bgScene, dots, stars, motes, streak]) o.visible = false;
 streak.position.z = -20;
 scene.add(streak);
 let streakT = 99, nextStreak = 3;
@@ -345,20 +395,10 @@ let ppu = 1, haloY = 0;         // screen pixels per world unit at the ring's de
 function fitHalo() {
   const h = innerHeight;
   ppu = (h / 2) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z);
-  const hero = document.querySelector(".hero");
-  if (!hero || !halo.visible) return;
-  const boxes = [...hero.children].filter((e) => !e.classList.contains("scroll-hint")).map((e) => {
-    const r = document.createRange();
-    r.selectNodeContents(e);              // the text itself, not the full-width block
-    const b = r.getBoundingClientRect();
-    return { l: b.left, r: b.right, t: b.top + scrollY, b: b.bottom + scrollY };
-  }).filter((b) => b.r > b.l);
-  if (!boxes.length) return;
-  const cx = innerWidth / 2;
-  const cy = (Math.min(...boxes.map((b) => b.t)) + Math.max(...boxes.map((b) => b.b))) / 2;
-  let R = 0;
-  for (const b of boxes) for (const x of [b.l, b.r]) for (const y of [b.t, b.b]) R = Math.max(R, Math.hypot(x - cx, y - cy));
-  R += 30;                                // clear space between the text and the ring, plus the crown stars
+  if (!halo.visible) return;
+  const hc = bake ? { cy: h / 2, R: bake.R } : heroCircle();
+  if (!hc) return;
+  const { cy, R } = hc;
   halo.scale.setScalar(R / (RING_INNER * ppu) / 0.96); // 0.96: the ring tilts a little with the mouse
   haloY = -(cy - h / 2) / ppu;
 }
@@ -369,11 +409,11 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  camera.fov = w < 700 ? 75 : 60;
+  camera.fov = (bake ? bake.narrow : w < 700) ? 75 : 60;
   camera.updateProjectionMatrix();
   sky.material.uniforms.uAspect.value = w / h;
   push.uAspect.value = w / h;
-  const narrow = w < 700;
+  const narrow = bake ? bake.narrow : w < 700;
   fitHalo();
   const px = renderer.getPixelRatio();
   halo.children[0].material.uniforms.uPx.value = px * (narrow ? 0.5 : 1);
@@ -469,6 +509,7 @@ function frame(now) {
   if (now && !still) measure(now);
   const dt = Math.min(clock.getDelta(), 0.05);
   t += dt;
+  if (bake) t = 0;   // the ring at rest
   if (still) mouseEase.copy(mouse); else mouseEase.lerp(mouse, 0.04);
   cursorEase.lerp(cursor, still ? 1 : 0.18);
   push.uCursor.value.copy(cursorEase);
