@@ -208,6 +208,14 @@ h3.img { line-height: 0; margin-bottom: 8px; }
 .couple > a:first-child { border-radius: var(--r) var(--r) 0 0; }
 .couple > a:last-child { border-radius: 0 0 var(--r) var(--r); margin-top: -1px; }
 .couple > a:hover { z-index: 1; }
+/* wide screens: the couple side by side, rings on the vertical seam */
+@media (min-width: 781px) {
+  .couple { flex-direction: row; width: 640px; }
+  .couple > a { width: 50%; }
+  .couple > a:first-child { border-radius: var(--r) 0 0 var(--r); }
+  .couple > a:last-child { border-radius: 0 var(--r) var(--r) 0; margin: 0 0 0 -1px; }
+  .couple .rings { margin: 0 -23px; }  .couple > a:first-child { padding-right: 30px; }  .couple > a:last-child { padding-left: 32px; }
+}
 .rings { position: relative; z-index: 2; align-self: center; width: 46px; height: 24px; margin: -12px 0; border-radius: 12px; cursor: help; outline: none;
   background:
     radial-gradient(circle at calc(50% - 6px) 50%, transparent 7px, var(--gold) 7.5px, var(--gold) 9px, transparent 9.5px),
