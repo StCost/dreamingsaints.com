@@ -226,7 +226,7 @@ h3.img { line-height: 0; margin-bottom: 8px; }
 .couple { display: flex; flex-direction: column; }
 /* members 3-5 side by side under the couple; stacked like the rest on narrow screens */
 .trio { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
-.trio > a, .trio > .person { width: 240px; max-width: 100%; box-sizing: border-box; }
+.trio > a, .trio > .person { width: auto; max-width: 100%; box-sizing: border-box; padding: 10px; }
 @media (max-width: 780px) { .trio > a, .trio > .person { width: min(340px, 100%); } }
 .couple > a { position: relative; width: 100%; box-sizing: border-box; }
 .couple > a:first-child { border-radius: var(--r) var(--r) 0 0; }
