@@ -234,11 +234,18 @@ h3.img { line-height: 0; margin-bottom: 8px; }
 .couple > a:hover { z-index: 1; }
 /* wide screens: the couple side by side, rings on the vertical seam */
 @media (min-width: 781px) {
-  .couple { flex-direction: row; width: 640px; }
-  .couple > a { width: 50%; }
+  .couple { flex-direction: row; width: fit-content; }
+  .couple > a { width: auto; padding-right: 10px; }
   .couple > a:first-child { border-radius: var(--r) 0 0 var(--r); }
   .couple > a:last-child { border-radius: 0 var(--r) var(--r) 0; margin: 0 0 0 -1px; }
-  .couple .rings { margin: 0 -23px; }  .couple > a:first-child { padding: 10px 32px 10px 18px; grid-template-columns: 1fr 56px; text-align: right; }  .couple > a:first-child img { grid-column: 2; grid-row: 1 / span 2; }  .couple > a:first-child > :not(img) { grid-column: 1; }  .couple > a:last-child { padding-left: 32px; }
+  .couple .rings { margin: 0 -23px; }  .couple > a:first-child { padding: 10px 32px 10px 10px; grid-template-columns: 1fr 56px; text-align: right; }  .couple > a:first-child img { grid-column: 2; grid-row: 1 / span 2; }  .couple > a:first-child > :not(img) { grid-column: 1; }  .couple > a:last-child { padding-left: 32px; }
+}
+/* narrow screens: one column as wide as the widest card, same 10px padding on every side */
+@media (max-width: 780px) {
+  .people { display: grid; grid-template-columns: minmax(0, max-content); justify-content: center; }
+  .people > a, .people > .person, .couple, .trio, .trio > a, .trio > .person { width: auto; }
+  .trio { flex-direction: column; }
+  .people a, .people .person { padding: 10px; }
 }
 .rings { position: relative; z-index: 2; align-self: center; width: 46px; height: 24px; margin: -12px 0; border-radius: 12px; cursor: help; outline: none;
   background:
