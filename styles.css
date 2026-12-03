@@ -228,7 +228,7 @@ html { -webkit-tap-highlight-color: transparent; }
   .card:has(> .shots[data-game="aqua"]) { cursor: url("media/cursors/aqua.svg") 16 16, auto; }
   .card:has(> .shots[data-game="aqua"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/aqua-pt.svg") 16 16, pointer !important; }
   .card:has(> .shots[data-game="whomers"]) { cursor: url("media/cursors/whom.svg") 1 1, auto; }
-  .card:has(> .shots[data-game="whomers"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/whom-pt.svg") 1 1, pointer !important; }
+  .card:has(> .shots[data-game="whomers"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/whom-pt.svg") 11 1, pointer !important; }
   .card:has(> .shots[data-game="collapse"]) { cursor: url("media/cursors/cm.svg") 2 2, auto; }
   .card:has(> .shots[data-game="collapse"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/cm-pt.svg") 2 2, pointer !important; }
   .card:has(> .shots[data-game="bone"]) { cursor: url("media/cursors/bone.svg") 4 4, auto; }
