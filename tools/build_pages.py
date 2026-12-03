@@ -91,8 +91,15 @@ def foot():
             f'<a href="{DISCORD}">Discord</a> · <a href="mailto:dreamingsaints@gmail.com">dreamingsaints@gmail.com</a></span></div></footer>')
 
 
+def slug(s):
+    """a short, readable id for a section or entry: 'Made by' -> made-by"""
+    s = re.sub(r"<[^>]+>", "", str(s)).lower().replace("&", " and ")
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:60]
+
+
 def section(title, inner, sid=None):
-    return f'<section class="block"{f" id={sid}" if sid else ""}><div class="wrap"><h2>{E(title)}</h2>{inner}</div></section>'
+    """a page section; its id (from the title unless given) is what #links point at"""
+    return f'<section class="block" id="{E(sid or slug(title))}"><div class="wrap"><h2>{E(title)}</h2>{inner}</div></section>'
 
 
 _TEAM = {p["id"]: p for p in json.load(open(os.path.join(os.path.dirname(__file__), "team.json"), encoding="utf-8"))["people"]}
@@ -148,7 +155,7 @@ def game_page(g):
                                     f'<p class="muted" style="margin-top:10px">{E(t)} plays on the Steam page.</p>'))
     # features
     feats = "".join(f'<div class="panel feat"><h3>{E(h)}</h3><p>{t}</p></div>' for h, t in g["features"])
-    out.append(section(g.get("features_title", "The game"), f'<div class="cols">{feats}</div>'))
+    out.append(section(g.get("features_title", "The game"), f'<div class="cols">{feats}</div>', "features"))
     # screenshots
     shots = "".join(f'<a href="media/p/{s}/{i:02d}.jpg"><img src="media/p/{s}/{i:02d}-s.jpg" alt="{E(g["name"])} screenshot {i}" loading="lazy" width="560" height="315"></a>'
                     for i in range(1, g["shots"] + 1))
@@ -156,7 +163,7 @@ def game_page(g):
     # developer's words
     if g.get("says"):
         q = "".join(f'<blockquote class="says">{"".join(f"<p>{p}</p>" for p in paras)}<cite>{cite}</cite></blockquote>' for paras, cite in g["says"])
-        out.append(section(g.get("says_title", "From the developer"), q))
+        out.append(section(g.get("says_title", "From the developer"), q, "developer"))
     if g.get("team"):
         out.append(section("Made by", makers(g["team"])))
     if g.get("music"):
@@ -166,7 +173,7 @@ def game_page(g):
     # more videos
     if g.get("videos"):
         v = "".join(f'<div class="vid">{yt(i, t)}<p>{t}</p></div>' for i, t in g["videos"])
-        out.append(section(g.get("videos_title", "Videos"), f'<div class="vids">{v}</div>'))
+        out.append(section(g.get("videos_title", "Videos"), f'<div class="vids">{v}</div>', "videos"))
     # facts and tags
     facts = "".join(f"<div><dt>{E(k)}</dt><dd>{v}</dd></div>" for k, v in g["facts"])
     tags = "".join(f"<li>{E(t)}</li>" for t in g.get("tags", []))
@@ -180,8 +187,8 @@ def game_page(g):
     if g.get("posts"):
         lis = "".join(f'<li><b>#{n}</b> <a href="{E(u)}">{E(t)}</a></li>' if isinstance(n, int) else f'<li><b>·</b> <a href="{E(u)}">{E(t)}</a></li>'
                       for n, t, u in g["posts"])
-        out.append(section("From the dev log", f'<ul class="posts">{lis}</ul>'))
-    out += ["</main>", foot(), '<script src="pages.js" defer></script>', "</body>", "</html>"]
+        out.append(section("From the dev log", f'<ul class="posts">{lis}</ul>', "dev-log"))
+    out += ["</main>", foot(), '<script src="pages.js" defer></script>', '<script src="anchors.js" defer></script>', "</body>", "</html>"]
     return "\n".join(out)
 
 
@@ -556,19 +563,19 @@ def person(p):
         notes = "".join(f"<p>{inline(n)}</p>" for n in s["notes"])
         colors = "".join(f'<span class="swatch"><i style="background:{SWATCH.get(c["swatch"], "#888")}"></i>{E(c["label"])}</span>' for c in s["colors"])
         items = f'<ul class="picks small">{"".join(pick(i, who) for i in s["items"])}</ul>' if s["items"] else ""
-        blocks += f'<div class="sec"><h3>{E(key)}</h3>{notes}{f"<p class=colors>{colors}</p>" if colors else ""}{items}</div>'
+        blocks += f'<div class="sec" id="{slug(key)}"><h3>{E(key)}</h3>{notes}{f"<p class=colors>{colors}</p>" if colors else ""}{items}</div>'
     media = secs.get("Media")
     links = "".join(f'<a href="{E(clean(i["url"]))}">{E(i["label"])}</a>' for i in media["items"]) if media else ""
     grids = ""
     for key, title in (("Games", "Games"), ("Music", "Music"), ("Movies/series/cartoons", "Movies, series, cartoons")):
         s = secs.get(key)
         if s and s["items"]:
-            grids += f'<details class="grid-sec"{" open" if key == "Games" else ""}><summary><h3>{E(title)}</h3></summary><ul class="picks k-{key.split("/")[0].lower()}">{"".join(pick(i, who) for i in s["items"])}</ul></details>'
+            grids += f'<details class="grid-sec" id="{slug(title)}"{" open" if key == "Games" else ""}><summary><h3>{E(title)}</h3></summary><ul class="picks k-{key.split("/")[0].lower()}">{"".join(pick(i, who) for i in s["items"])}</ul></details>'
     return f"""<article class="person" id="{E(p["id"])}">
   {PARTNER.get(p["id"], "")}
   <header class="who"><span class="ava">{ava}{frame}</span>
     <div><h2>{E(who)}</h2><ul class="roles">{roles}</ul>{f'<p class="links">{links}</p>' if links else ""}</div></header>
-  <div class="tops"><h3>Top picks</h3><ul class="picks">{tops}</ul></div>
+  <div class="tops" id="top-picks"><h3>Top picks</h3><ul class="picks">{tops}</ul></div>
   <div class="secs">{blocks}</div>
   {grids}
 </article>"""
@@ -648,7 +655,7 @@ WORK = [  # newest first: (years, kind, name, details html)
 
 
 def work_row(years, kind, name, details):
-    return (f'<li><details class="job {kind}"><summary><span class="kind" data-tip="{KIND[kind]}">{ICON[kind]}</span>'
+    return (f'<li><details class="job {kind}" id="{slug(name)}"><summary><span class="kind" data-tip="{KIND[kind]}">{ICON[kind]}</span>'
             f'<span class="yrs">{E(years)}</span><span class="nm">{E(name)}</span></summary><div class="job-body">{details}</div></details></li>')
 
 
@@ -720,8 +727,8 @@ def member_page(pid):
            f'<body class="t-team {th}{" has-steambg" if STEAM_LOOK.get(pid, {}).get("bg") else ""}">', bgvideo(pid), bar("team"), "<main>",
            '<section class="block first"><div class="wrap">',
            person(p), PORTFOLIO if pid == "stcost" else "",
-           f'<h2 class="also">Also in the team</h2><div class="members two">{others}</div>',
-           "</div></section>", "</main>", foot(), '<script src="/pages.js" defer></script>', "</body>", "</html>"]
+           f'<h2 class="also" id="team">Also in the team</h2><div class="members two">{others}</div>',
+           "</div></section>", "</main>", foot(), '<script src="/pages.js" defer></script>', '<script src="/anchors.js" defer></script>', "</body>", "</html>"]
     return "\n".join(out)
 
 
@@ -736,7 +743,7 @@ for g in GAMES:   # each game is its own site: its repo gets the page, the share
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n").write(game_page(g))
     open(os.path.join(d, "CNAME"), "w", encoding="utf-8", newline="\n").write(f"{SUB[s]}.dreamingsaints.com\n")
-    for f in ("pages.css", "pages.js", "media/mark-64.png", "media/fonts/LICENSES.txt",
+    for f in ("pages.css", "pages.js", "anchors.js", "media/mark-64.png", "media/fonts/LICENSES.txt",
               "media/fonts/3270-latin.woff2", "media/fonts/liberation-latin.woff2", "media/fonts/museo-latin.woff2") + CURSOR_FILES[g["theme"]]:
         os.makedirs(os.path.dirname(os.path.join(d, f)) or d, exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(d, f))
