@@ -13,6 +13,14 @@ try {
   canvas.remove(); // the still sky picture behind it (body::before) stays
   throw new Error("WebGL unavailable");
 }
+{ // no GPU (WebGL drawn by the CPU): the 3D sky would freeze the page for seconds, so keep the still sky
+  const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)) {
+    renderer.dispose(); canvas.remove();
+    throw new Error("software WebGL: " + name);
+  }
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.autoClear = false;
 
