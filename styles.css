@@ -216,3 +216,21 @@ h3.img { line-height: 0; margin-bottom: 8px; }
 /* text can still be selected and copied, the highlight just is not shown */
 ::selection { background: transparent; }
 html { -webkit-tap-highlight-color: transparent; }
+
+/* each game card wears its game's cursors (mouse only) */
+@media (pointer: fine) {
+  .card:has(> .shots[data-game="cm2d"]) { cursor: url("media/cursors/cm2d.png") 0 0, auto; }
+  .card:has(> .shots[data-game="cm2d"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/cm2d-pt.png") 12 1, pointer !important; }
+  .card:has(> .shots[data-game="aqua"]) { cursor: url("media/cursors/aqua.svg") 16 16, auto; }
+  .card:has(> .shots[data-game="aqua"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/aqua-pt.svg") 16 16, pointer !important; }
+  .card:has(> .shots[data-game="whomers"]) { cursor: url("media/cursors/whom.svg") 1 1, auto; }
+  .card:has(> .shots[data-game="whomers"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/whom-pt.svg") 1 1, pointer !important; }
+  .card:has(> .shots[data-game="collapse"]) { cursor: url("media/cursors/cm.svg") 2 2, auto; }
+  .card:has(> .shots[data-game="collapse"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/cm-pt.svg") 2 2, pointer !important; }
+  .card:has(> .shots[data-game="bone"]) { cursor: url("media/cursors/bone.svg") 4 4, auto; }
+  .card:has(> .shots[data-game="bone"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/bone-pt.svg") 16 3, pointer !important; }
+  .card:has(> .shots[data-game="mwt"]) { cursor: url("media/cursors/mwt.svg") 2 2, auto; }
+  .card:has(> .shots[data-game="mwt"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/mwt-pt.svg") 2 2, pointer !important; }
+  .card:has(> .shots[data-game="tot"]) { cursor: url("media/cursors/tot.svg") 16 16, auto; }
+  .card:has(> .shots[data-game="tot"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/tot-pt.svg") 16 16, pointer !important; }
+}

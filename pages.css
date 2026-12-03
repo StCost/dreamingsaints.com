@@ -417,3 +417,19 @@ canvas.fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; p
 .fx-on.t-aqua .hero .lead { backdrop-filter: none; background: rgba(255, 255, 255, .8); }
 .fx-on .bar { backdrop-filter: none; background: color-mix(in srgb, var(--bg) 95%, transparent); }
 .fx-on.t-aqua .bar { background: rgba(255, 255, 255, .88); }
+/* each game's own cursor and link cursor (mouse only) */
+@media (pointer: fine) {
+  html:has(> body.t-aqua) { cursor: url("media/cursors/aqua.svg") 16 16, auto; }
+  .t-aqua :is(a, button, summary, label, select, [role="button"], .yt) { cursor: url("media/cursors/aqua-pt.svg") 16 16, pointer !important; }
+  html:has(> body.t-cm) { cursor: url("media/cursors/cm.svg") 2 2, auto; }
+  .t-cm :is(a, button, summary, label, select, [role="button"], .yt) { cursor: url("media/cursors/cm-pt.svg") 2 2, pointer !important; }
+  html:has(> body.t-cm2d) { cursor: url("media/cursors/cm2d.png") 0 0, auto; }
+  .t-cm2d :is(a, button, summary, label, select, [role="button"], .yt) { cursor: url("media/cursors/cm2d-pt.png") 12 1, pointer !important; }
+  html:has(> body.t-bone) { cursor: url("media/cursors/bone.svg") 4 4, auto; }
+  .t-bone :is(a, button, summary, label, select, [role="button"], .yt) { cursor: url("media/cursors/bone-pt.svg") 16 3, pointer !important; }
+  html:has(> body.t-tot) { cursor: url("media/cursors/tot.svg") 16 16, auto; }
+  .t-tot :is(a, button, summary, label, select, [role="button"], .yt) { cursor: url("media/cursors/tot-pt.svg") 16 16, pointer !important; }
+  html:has(> body.t-whom) { cursor: url("media/cursors/whom.svg") 1 1, auto; }
+  .t-whom :is(a, button, summary, label, select, [role="button"], .yt) { cursor: url("media/cursors/whom-pt.svg") 1 1, pointer !important; }
+  :is(.t-aqua, .t-cm, .t-cm2d, .t-bone, .t-tot, .t-whom) :is(input, textarea) { cursor: text; }
+}

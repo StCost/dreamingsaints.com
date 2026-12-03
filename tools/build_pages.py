@@ -726,6 +726,10 @@ def member_page(pid):
 
 
 import shutil
+# each game site gets its own cursor pair (drawn in media/cursors; CM2D uses the game's own)
+CURSOR_FILES = {th: (f"media/cursors/{n}.{x}", f"media/cursors/{n}-pt.{x}") for th, n, x in (
+    ("t-aqua", "aqua", "svg"), ("t-cm", "cm", "svg"), ("t-cm2d", "cm2d", "png"),
+    ("t-bone", "bone", "svg"), ("t-tot", "tot", "svg"), ("t-whom", "whom", "svg"))}
 for g in GAMES:   # each game is its own site: its repo gets the page, the shared css/js, fonts and a CNAME;
                   # its pictures live in that repo (media/p/<slug>)
     s, d = g["slug"], REPO[g["slug"]]
@@ -733,7 +737,7 @@ for g in GAMES:   # each game is its own site: its repo gets the page, the share
     open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n").write(game_page(g))
     open(os.path.join(d, "CNAME"), "w", encoding="utf-8", newline="\n").write(f"{SUB[s]}.dreamingsaints.com\n")
     for f in ("pages.css", "pages.js", "media/mark-64.png", "media/fonts/LICENSES.txt",
-              "media/fonts/3270-latin.woff2", "media/fonts/liberation-latin.woff2", "media/fonts/museo-latin.woff2"):
+              "media/fonts/3270-latin.woff2", "media/fonts/liberation-latin.woff2", "media/fonts/museo-latin.woff2") + CURSOR_FILES[g["theme"]]:
         os.makedirs(os.path.dirname(os.path.join(d, f)) or d, exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(d, f))
     print("wrote", d)
