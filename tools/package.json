@@ -1,0 +1,8 @@
+﻿{
+  "private": true,
+  "description": "Build tools for the site: bundles cosmos.js with three.js (node tools/bundle_cosmos.mjs).",
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "three": "0.160.0"
+  }
+}

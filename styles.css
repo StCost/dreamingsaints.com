@@ -1,3 +1,14 @@
+/* self-hosted fonts (tools/web_fonts.py): Latin subsets, other scripts fall back to system fonts */
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 500 600; font-display: swap; src: url("media/fonts/cormorant.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2032-2033, U+2122, U+2190-2193; }
+@font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 500; font-display: swap; src: url("media/fonts/cormorant-italic.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2032-2033, U+2122, U+2190-2193; }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 300 600; font-display: swap; src: url("media/fonts/sora.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2032-2033, U+2122, U+2190-2193; }
+/* system fonts resized to the web fonts' metrics, so the text barely moves when the web fonts arrive */
+@font-face { font-family: "Sora fallback"; font-weight: 300 400; src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Helvetica"), local("Roboto"); size-adjust: 112.31%; ascent-override: 86.37%; descent-override: 25.82%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2032-2033, U+2122, U+2190-2193; }
+@font-face { font-family: "Sora fallback"; font-weight: 500 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Neue Bold"), local("Helvetica Bold"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 112.31%; ascent-override: 86.37%; descent-override: 25.82%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2032-2033, U+2122, U+2190-2193; }
+@font-face { font-family: "Cormorant fallback"; font-weight: 300 500; src: local("Georgia"); size-adjust: 89.21%; ascent-override: 103.57%; descent-override: 32.17%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2032-2033, U+2122, U+2190-2193; }
+@font-face { font-family: "Cormorant fallback"; font-weight: 600 700; src: local("Georgia Bold"), local("Georgia-Bold"); size-adjust: 89.21%; ascent-override: 103.57%; descent-override: 32.17%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2032-2033, U+2122, U+2190-2193; }
+@font-face { font-family: "Cormorant fallback"; font-style: italic; font-weight: 300 700; src: local("Georgia Italic"), local("Georgia-Italic"); size-adjust: 89.21%; ascent-override: 103.57%; descent-override: 32.17%; line-gap-override: 0%; unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2032-2033, U+2122, U+2190-2193; }
+
 :root {
   --void: #030718;
   --ink: #eef1ff;
@@ -8,8 +19,8 @@
   --panel: rgba(8, 13, 38, .86);
   --line: rgba(244, 213, 141, .28);
   --r: 3px;                    /* corners: small and sharp */
-  --display: "Cormorant Garamond", Georgia, serif;
-  --body: "Sora", system-ui, sans-serif;
+  --display: "Cormorant Garamond", "Cormorant fallback", Georgia, serif;
+  --body: "Sora", "Sora fallback", system-ui, sans-serif;
   /* a classic five-pointed star, used as a mask */
   --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11.4'%3E%3Cpolygon points='6,0 7.35,4.14 11.71,4.15 8.19,6.71 9.53,10.85 6,8.3 2.47,10.85 3.81,6.71 0.29,4.15 4.65,4.14'/%3E%3C/svg%3E");
 }
@@ -31,6 +42,17 @@ a { color: var(--gold); text-decoration: none; }
 a:hover { color: #fff; }
 
 #cosmos { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+/* a still picture of the same sky until the 3D one is ready (and if WebGL is missing); the 3D sky fades in over it */
+body::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 100vh; z-index: -1; pointer-events: none;
+  background: url("media/sky/sky.jpg") center top / cover no-repeat;
+  background-image: image-set(url("media/sky/sky.avif") type("image/avif"), url("media/sky/sky.webp") type("image/webp"), url("media/sky/sky.jpg") type("image/jpeg")); }
+@media (max-width: 700px) and (orientation: portrait) {
+  body::before { background-image: url("media/sky/sky-phone.jpg");
+    background-image: image-set(url("media/sky/sky-phone.avif") type("image/avif"), url("media/sky/sky-phone.webp") type("image/webp"), url("media/sky/sky-phone.jpg") type("image/jpeg")); }
+}
+#cosmos { opacity: 0; transition: opacity .8s; }
+#cosmos.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #cosmos { transition: none; } }
 main, .foot { position: relative; z-index: 2; }
 
 /* hero */

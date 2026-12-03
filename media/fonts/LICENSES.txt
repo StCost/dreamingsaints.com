@@ -1,4 +1,4 @@
-Fonts used for the game titles on this page.
+Fonts used on these pages.
 
 3270.woff2: subset of IBM 3270 (COLLAPSE MACHINE, COLLAPSE MACHINE 2D).
 liberation.woff2: subset of Liberation Sans (RISING BONEvR).
@@ -6,6 +6,10 @@ museo.woff2: subset of MuseoModerno ExtraBold (Ball-Aqua). Copyright 2020 The Mu
 holtwood.woff2: subset of Holtwood One SC (Total Overdose Together). Copyright 2011 Vernon Adams, SIL Open Font License 1.1, full text below.
 whomers-*.png: drawn with Unispace Bold by Typodermic (images only, no font file served).
 mwt-*.png: drawn with the menu font of Need for Speed: Most Wanted (2005) (images only).
+cormorant.woff2, cormorant-italic.woff2: subsets of Cormorant Garamond (page text). Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant), SIL Open Font License 1.1, full text below.
+sora.woff2: subset of Sora (page text). Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font), SIL Open Font License 1.1, full text below.
+anton.woff2: subset of Anton (Total Overdose Together page). Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git), SIL Open Font License 1.1, full text below.
+barlow-*.woff2: subsets of Barlow and Barlow Condensed (Total Overdose Together and Most Wanted Together pages). Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font License 1.1, full text below.
 
 ==== IBM 3270 ====
 Copyright 2022 The 3270font Authors (https://github.com/rbanffy/3270font)

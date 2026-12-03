@@ -10,7 +10,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance" });
 } catch {
-  canvas.remove(); // the CSS gradient on body stays as the sky
+  canvas.remove(); // the still sky picture behind it (body::before) stays
   throw new Error("WebGL unavailable");
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -457,7 +457,7 @@ let t = 0;
 let pending = 0;
 function redraw() { if (!pending) pending = requestAnimationFrame(() => { pending = 0; frame(); }); }
 function frame(now) {
-  if (!firstFrame) firstFrame = performance.now();
+  if (!firstFrame) { firstFrame = performance.now(); requestAnimationFrame(() => canvas.classList.add("on")); } // fade in over the still sky
   if (now && !still) measure(now);
   const dt = Math.min(clock.getDelta(), 0.05);
   t += dt;

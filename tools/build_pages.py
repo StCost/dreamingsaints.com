@@ -1,7 +1,7 @@
 # Builds the game sites (one repo each, see REPO and SUB) and the team page (team/index.html).
 #   python tools/build_pages.py
 # Words come from the Steam pages and the old blog; team data from tools/team.json (tools/team_from_blog.py).
-import html, json, os, re
+import html, json, os, re, runpy
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 BLOG = "https://blog.dreamingsaints.com/"
@@ -26,7 +26,7 @@ FONTS = {
     "t-aqua": "family=Nunito:wght@400;600;700&family=Sora:wght@400;600",
     "t-whom": "family=Pixelify+Sans:wght@500;700&family=Sora:wght@300;400;600",
     "t-bone": "family=Sora:wght@400;600",
-    "t-tot": "family=Anton&family=Barlow:wght@400;600;700",
+    "t-tot": None,   # self-hosted, see SELF_FONTS
     "t-vapor": "family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=VT323&family=Sora:wght@300;400;600",
     "t-cozy": "family=Patrick+Hand&family=Nunito:wght@400;600;700",
     "t-neon": "family=Share+Tech+Mono&family=Sora:wght@300;400;600",
@@ -56,7 +56,26 @@ def yt(vid, title, big=False):
             f'<img src="https://i.ytimg.com/vi/{E(vid)}/{q}.jpg" alt="" loading="lazy"></button>')
 
 
-def head(title, desc, theme, depth=1):
+# themes whose fonts are served from the site itself (made by tools/web_fonts.py): file -> (family, weight)
+SELF_FONTS = {
+    "t-tot": {"anton": ("Anton", 400), "barlow-400": ("Barlow", 400), "barlow-600": ("Barlow", 600), "barlow-700": ("Barlow", 700)},
+}
+FONT_RANGE = ("U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, "
+              "U+2032-2033, U+2122, U+2190-2193")   # the same ranges as tools/web_fonts.py
+
+
+def font_links(theme, up):
+    if FONTS.get(theme):
+        return ('  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
+                '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+                f'  <link href="https://fonts.googleapis.com/css2?{FONTS[theme]}&display=swap" rel="stylesheet">\n')
+    faces = "".join(f'@font-face {{ font-family: "{fam}"; font-weight: {w}; font-display: swap; '
+                    f'src: url("{up}media/fonts/{f}.woff2") format("woff2"); unicode-range: {FONT_RANGE}; }}\n'
+                    for f, (fam, w) in SELF_FONTS[theme].items())
+    return f"  <style>\n{faces}  </style>\n"
+
+
+def head(title, desc, theme, depth=1, preload=""):
     up = "../" * depth
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -69,10 +88,7 @@ def head(title, desc, theme, depth=1):
   <meta property="og:title" content="{E(title)}">
   <meta property="og:description" content="{E(desc)}">
   <meta property="og:type" content="website">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?{FONTS[theme]}&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{up}pages.css">
+{preload}{font_links(theme, up)}  <link rel="stylesheet" href="{up}pages.css">
 </head>"""
 
 
@@ -129,11 +145,19 @@ def makers(items):
 
 def game_page(g):
     s = g["slug"]
-    out = [head(f'{g["name"]} · Dreaming Saints', g["desc"], g["theme"], 0), f'<body class="{g["theme"]}">', bar(s), "<main>"]
+    # a logo with lighter AVIF/WebP copies next to it (in the game's repo) is served as a <picture> and preloaded
+    logo, preload = g.get("logo"), ""
+    light = [x for x in ("avif", "webp") if logo and os.path.exists(os.path.join(REPO[s], "media", "p", s, logo.rsplit(".", 1)[0] + "." + x))]
+    if light:
+        preload = f'  <link rel="preload" href="media/p/{s}/{logo.rsplit(".", 1)[0]}.{light[0]}" as="image" type="image/{light[0]}" fetchpriority="high">\n'
+    out = [head(f'{g["name"]} · Dreaming Saints', g["desc"], g["theme"], 0, preload), f'<body class="{g["theme"]}">', bar(s), "<main>"]
     # hero
     bg = f'<img class="bgimg" src="media/p/{s}/{g["bg"]}" alt="" fetchpriority="high">' if g.get("bg") else ""
-    if g.get("logo"):
-        title = f'<h1><img class="logo" src="media/p/{s}/{g["logo"]}" alt="{E(g["name"])}"></h1>'
+    if light:
+        srcs = "".join(f'<source srcset="media/p/{s}/{logo.rsplit(".", 1)[0]}.{x}" type="image/{x}">' for x in light)
+        title = f'<h1><picture>{srcs}<img class="logo" src="media/p/{s}/{logo}" alt="{E(g["name"])}" fetchpriority="high"></picture></h1>'
+    elif logo:
+        title = f'<h1><img class="logo" src="media/p/{s}/{logo}" alt="{E(g["name"])}"></h1>'
     else:
         title = f'<h1>{E(g["name"])}</h1>'
     btns = "".join(f'<a class="btn{" main" if i == 0 else ""}" href="{E(u)}">{E(l)}</a>' for i, (l, u) in enumerate(g["buttons"]))
@@ -744,7 +768,7 @@ for g in GAMES:   # each game is its own site: its repo gets the page, the share
     open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n").write(game_page(g))
     open(os.path.join(d, "CNAME"), "w", encoding="utf-8", newline="\n").write(f"{SUB[s]}.dreamingsaints.com\n")
     for f in ("pages.css", "pages.js", "anchors.js", "media/mark-64.png", "media/fonts/LICENSES.txt",
-              "media/fonts/3270-latin.woff2", "media/fonts/liberation-latin.woff2", "media/fonts/museo-latin.woff2") + CURSOR_FILES[g["theme"]]:
+              "media/fonts/3270-latin.woff2", "media/fonts/liberation-latin.woff2", "media/fonts/museo-latin.woff2") + CURSOR_FILES[g["theme"]] +              tuple(f"media/fonts/{f}.woff2" for f in SELF_FONTS.get(g["theme"], ())):
         os.makedirs(os.path.dirname(os.path.join(d, f)) or d, exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(d, f))
     print("wrote", d)
@@ -755,3 +779,4 @@ for pid in team_json()[1]:
     os.makedirs(os.path.join(ROOT, "team", pid), exist_ok=True)
     open(os.path.join(ROOT, "team", pid, "index.html"), "w", encoding="utf-8", newline="\n").write(member_page(pid))
 print("wrote team")
+runpy.run_path(os.path.join(ROOT, "tools", "inline_css.py"))   # the home page carries styles.css inline
