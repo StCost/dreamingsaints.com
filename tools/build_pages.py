@@ -75,7 +75,7 @@ def font_links(theme, up):
     return f"  <style>\n{faces}  </style>\n"
 
 
-def head(title, desc, theme, depth=1, preload=""):
+def head(title, desc, theme, depth=1, preload="", og_image=""):
     up = "../" * depth
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -88,7 +88,10 @@ def head(title, desc, theme, depth=1, preload=""):
   <meta property="og:title" content="{E(title)}">
   <meta property="og:description" content="{E(desc)}">
   <meta property="og:type" content="website">
-{preload}{font_links(theme, up)}  <link rel="stylesheet" href="{up}pages.css">
+{f"""  <meta property="og:image" content="{og_image}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{og_image}">
+""" if og_image else ""}{preload}{font_links(theme, up)}  <link rel="stylesheet" href="{up}pages.css">
 </head>"""
 
 
@@ -145,7 +148,7 @@ def game_page(g):
     light = [x for x in ("avif", "webp") if logo and os.path.exists(os.path.join(REPO[s], "media", "p", s, logo.rsplit(".", 1)[0] + "." + x))]
     if light:
         preload = f'  <link rel="preload" href="media/p/{s}/{logo.rsplit(".", 1)[0]}.{light[0]}" as="image" type="image/{light[0]}" fetchpriority="high">\n'
-    out = [head(f'{g["name"]} · Dreaming Saints', g["desc"], g["theme"], 0, preload), f'<body class="{g["theme"]}">', bar(s), "<main>"]
+    out = [head(f'{g["name"]} · Dreaming Saints', g["desc"], g["theme"], 0, preload, f"https://{SUB[s]}.dreamingsaints.com/media/p/{s}/og.png"), f'<body class="{g["theme"]}">', bar(s), "<main>"]
     # hero
     bg = f'<img class="bgimg" src="media/p/{s}/{g["bg"]}" alt="" fetchpriority="high">' if g.get("bg") else ""
     if light:
@@ -513,8 +516,10 @@ def pick(it, who):
     icon = any(k in src for k in ("simpleicons", "favicon", ".ico", "logo", ".svg"))
     note = f'<span class="say"><b>{E(who)} says</b> {E(says)}</span>' if says else ""
     cls = "pick" + (" has-note" if says else "") + (" icon" if icon else "")
-    return (f'<li class="{cls}"><a href="{E(url)}"><img src="{E(local(src))}" alt="{E(name)}" loading="lazy" referrerpolicy="no-referrer"></a>'
-            f'<span class="pop"><a href="{E(url)}">{E(name)}</a>{note}</span></li>')
+    href = f' href="{E(url)}"' if url else ' tabindex="0"'   # no url (the page is gone): picture and name stay, no link
+    title = f'<a href="{E(url)}">{E(name)}</a>' if url else f'<b class="nm">{E(name)}</b>'
+    return (f'<li class="{cls}"><a{href}><img src="{E(local(src))}" alt="{E(name)}" loading="lazy" referrerpolicy="no-referrer"></a>'
+            f'<span class="pop">{title}{note}</span></li>')
 
 
 STEAM_CACHE = os.path.join(os.path.dirname(__file__), "steam_look.json")   # last good read, for builds without internet
@@ -665,7 +670,7 @@ WORK = [  # newest first: (years, kind, name, details html)
     ("2018", "paid", "Stripe payments",
      "<p>A one-day job: token, customer, charge, deployed on the client's machine over a shared screen.</p>"),
     ("2018", "hobby", "Lifeinvader",
-     '<p>A social network for a GTA 5 role-play server. The server is gone; the code is public. <a href="https://github.com/StCost/lifeinvader">Code</a></p>'),
+     '<p>A social network for a GTA 5 role-play server. The server is gone.</p>'),
     ("2016–2018", "hobby", "Mad Max survival server",
      "<p>A Mad Max survival mode for a FiveM role-play server: loot reset every week, cars and tuning saved on the server, a full server most evenings.</p>"),
     ("2016", "hobby", "First games",
@@ -742,7 +747,7 @@ def member_page(pid):
     p = people[pid]
     others = "".join(card(o) for k, o in people.items() if k != pid)
     th = MEMBER_THEME[pid]
-    out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {", ".join(p["roles"])}. Dreaming Saints.', th, 2),
+    out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {", ".join(p["roles"])}. Dreaming Saints.', th, 2, og_image="https://dreamingsaints.com/media/og.png"),
            f'<body class="t-team {th}{" has-steambg" if STEAM_LOOK.get(pid, {}).get("bg") else ""}">', bgvideo(pid), bar("team"), "<main>",
            '<section class="block first"><div class="wrap">',
            person(p), PORTFOLIO if pid == "stcost" else "",

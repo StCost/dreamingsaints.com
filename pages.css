@@ -245,7 +245,7 @@ body.t-team { font-weight: 300; background: #030718 radial-gradient(1200px 700px
 .pick.has-note::after { content: "“"; position: absolute; right: 4px; top: -6px; font: 600 26px var(--hfont); color: var(--acc); text-shadow: 0 1px 4px #000; pointer-events: none; }
 .pick .pop { display: none; position: absolute; z-index: 5; left: 50%; top: calc(100% + 6px); transform: translateX(calc(-50% + var(--pop-shift, 0px))); width: max-content; max-width: min(320px, 80vw);
   padding: 8px 12px; background: #0b1230; border: 1px solid var(--acc); border-radius: var(--r); box-shadow: 0 8px 24px rgba(0, 0, 0, .6); font-size: 13.5px; line-height: 1.45; }
-.pick .pop a { color: var(--ink); font-weight: 600; }
+.pick .pop a, .pick .pop .nm { color: var(--ink); font-weight: 600; }
 .pick .say { display: block; margin-top: 4px; color: #d6dcf6; }
 .pick .say b { color: var(--acc); font-weight: 600; margin-right: 3px; }
 .pick:hover .pop, .pick:focus-within .pop, .pick.open .pop { display: block; }
