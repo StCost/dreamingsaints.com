@@ -1,6 +1,6 @@
 # Dreaming Saints
 
-Landing page for [dreamingsaints.com](https://dreamingsaints.com). A workshop front door: the studio, the four games, the three people, and the links already published on the [chronicle](https://dreamingsaints.github.io/blog/).
+Landing page for [dreamingsaints.com](https://dreamingsaints.com). A workshop front door: the studio, the four games, the three people, and the links already published on the [chronicle](https://blog.dreamingsaints.com/).
 
 Static files. Open `index.html` or serve the folder.
 
