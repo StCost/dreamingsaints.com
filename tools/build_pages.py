@@ -102,7 +102,7 @@ def bar(slug):
 def foot():
     return ('<footer class="foot"><div class="wrap"><span class="mark"><i class="star"></i>Dreaming Saints<i class="star"></i></span>'
             f'<span><a href="https://dreamingsaints.com/">Home</a> · <a href="{BLOG}">Blog</a> · '
-            f'<a href="{DISCORD}">Discord</a> · <a href="mailto:dreamingsaints@gmail.com">dreamingsaints@gmail.com</a></span></div></footer>')
+            f'<a href="{DISCORD}">Discord</a> · <a href="mailto:contact@dreamingsaints.com">contact@dreamingsaints.com</a></span></div></footer>')
 
 
 def slug(s):
