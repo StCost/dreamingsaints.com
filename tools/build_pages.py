@@ -309,7 +309,7 @@ GAMES = [
     tagline="Co-op top-down convoy shooter",
     desc="Lead an armed convoy across worn-out alien planets with friends.",
     lead="Lead an armed convoy across worn-out alien planets, looking for loot, tech, power, or a way out. Built on our own engine.",
-    buttons=[("Wishlist on Steam", STEAM(5448880)), ("Wiki", "https://wiki.dreamingsaints.com/"), ("Discord", DISCORD)],
+    buttons=[("Wishlist on Steam", STEAM(5448880)), ("Wiki", "https://cm2d.dreamingsaints.com/wiki/"), ("Discord", DISCORD)],
     features=[
       ("Armed trucks", "Drive heavy trucks between planets. Swap guns, shields and armor. Fight other drivers, dodge debris, get through storms and canyons."),
       ("Your crew", "Play as anyone in the crew. If you die, the rest keep going."),
@@ -323,7 +323,7 @@ GAMES = [
     facts=[("Status", "In development"), ("Players", "Solo or co-op"), ("Platform", "Windows, Steam")],
     tags=["Top-Down Shooter", "Vehicular Combat", "Pixel Graphics", "Co-op", "Post-apocalyptic", "PvE", "Sci-fi"],
     links=[
-      ("Play and follow", [("Steam", STEAM(5448880), "Wishlist"), ("Wiki", "https://wiki.dreamingsaints.com/", ""), ("Discord", DISCORD, "")]),
+      ("Play and follow", [("Steam", STEAM(5448880), "Wishlist"), ("Wiki", "https://cm2d.dreamingsaints.com/wiki/", ""), ("Discord", DISCORD, "")]),
       ("Same world", [("COLLAPSE MACHINE", URL["collapse-machine"], "The first-person game")]),
     ],
   ),
@@ -765,10 +765,13 @@ for g in GAMES:   # each game is its own site: its repo gets the page, the share
                   # its pictures live in that repo (media/p/<slug>)
     s, d = g["slug"], REPO[g["slug"]]
     os.makedirs(d, exist_ok=True)
+    # cm2d.dreamingsaints.com/wiki/ is the CM2D wiki, written by the game repo's wiki-gen/generate.py.
+    # This script only writes the files named here and never deletes anything: never touch wiki/.
     open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n").write(game_page(g))
     open(os.path.join(d, "CNAME"), "w", encoding="utf-8", newline="\n").write(f"{SUB[s]}.dreamingsaints.com\n")
     for f in ("pages.css", "pages.js", "anchors.js", "media/mark-64.png", "media/fonts/LICENSES.txt",
               "media/fonts/3270-latin.woff2", "media/fonts/liberation-latin.woff2", "media/fonts/museo-latin.woff2") + CURSOR_FILES[g["theme"]] +              tuple(f"media/fonts/{f}.woff2" for f in SELF_FONTS.get(g["theme"], ())):
+        assert not f.startswith("wiki/"), "wiki/ belongs to the game's wiki generator"
         os.makedirs(os.path.dirname(os.path.join(d, f)) or d, exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(d, f))
     print("wrote", d)
