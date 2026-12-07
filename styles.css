@@ -93,6 +93,7 @@ section { padding: clamp(64px, 10vw, 120px) clamp(16px, 5vw, 64px); }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='12' viewBox='0 0 66 12'%3E%3Crect y='5.6' width='50' height='1' fill='%23f4d58d'/%3E%3Cpolygon transform='translate(54 .3)' fill='%23f4d58d' points='6,0 7.35,4.14 11.71,4.15 8.19,6.71 9.53,10.85 6,8.3 2.47,10.85 3.81,6.71 0.29,4.15 4.65,4.14'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .eyebrow::after { transform: scaleX(-1); }
+.eyebrow::before { margin-right: .4em; }   /* the letter spacing also follows the last letter: the same room before the first keeps the word centred */
 
 .studio { max-width: 980px; margin: 0 auto; text-align: center; }
 .studio .eyebrow { justify-content: center; }
