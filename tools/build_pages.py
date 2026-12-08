@@ -75,7 +75,10 @@ def font_links(theme, up):
     return f"  <style>\n{faces}  </style>\n"
 
 
-def head(title, desc, theme, depth=1, preload="", og_image=""):
+CANON = '  <link rel="canonical" href="{c}">\n  <meta property="og:url" content="{c}">\n'
+
+
+def head(title, desc, theme, depth=1, preload="", og_image="", canon=""):
     up = "../" * depth
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -85,7 +88,7 @@ def head(title, desc, theme, depth=1, preload="", og_image=""):
   <title>{E(title)}</title>
   <meta name="description" content="{E(desc)}">
   <link rel="icon" href="{up}media/mark-64.png" type="image/png">
-  <meta property="og:title" content="{E(title)}">
+{CANON.format(c=canon) if canon else ""}  <meta property="og:title" content="{E(title)}">
   <meta property="og:description" content="{E(desc)}">
   <meta property="og:type" content="website">
 {f"""  <meta property="og:image" content="{og_image}">
@@ -598,7 +601,7 @@ def person(p):
     return f"""<article class="person" id="{E(p["id"])}">
   {PARTNER.get(p["id"], "")}
   <header class="who"><span class="ava">{ava}{frame}</span>
-    <div><h2>{E(who)}</h2><ul class="roles">{roles}</ul>{f'<p class="links">{links}</p>' if links else ""}</div></header>
+    <div><h1>{E(who)}</h1><ul class="roles">{roles}</ul>{f'<p class="links">{links}</p>' if links else ""}</div></header>
   <div class="tops" id="top-picks"><h3>Top picks</h3><ul class="picks">{tops}</ul></div>
   <div class="secs">{blocks}</div>
   {grids}
@@ -747,7 +750,7 @@ def member_page(pid):
     p = people[pid]
     others = "".join(card(o) for k, o in people.items() if k != pid)
     th = MEMBER_THEME[pid]
-    out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {", ".join(p["roles"])}. Dreaming Saints.', th, 2, og_image="https://dreamingsaints.com/media/og.png"),
+    out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {", ".join(p["roles"])}. Dreaming Saints.', th, 2, og_image="https://dreamingsaints.com/media/og.png", canon=f"https://dreamingsaints.com/team/{pid}/"),
            f'<body class="t-team {th}{" has-steambg" if STEAM_LOOK.get(pid, {}).get("bg") else ""}">', bgvideo(pid), bar("team"), "<main>",
            '<section class="block first"><div class="wrap">',
            person(p), PORTFOLIO if pid == "stcost" else "",
