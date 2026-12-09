@@ -433,3 +433,8 @@ canvas.fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; p
   .t-whom :is(a, button, summary, label, select, [role="button"], .yt) { cursor: url("media/cursors/whom-pt.svg") 11 1, pointer !important; }
   :is(.t-aqua, .t-cm, .t-cm2d, .t-bone, .t-tot, .t-whom) :is(input, textarea) { cursor: text; }
 }
+
+/* phones: bigger hit areas for text links, same layout */
+@media (max-width: 620px) {
+  main a:not([class]), .foot a { padding: 7px 2px; }
+}
