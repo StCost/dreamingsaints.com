@@ -757,7 +757,7 @@ def member_page(pid):
     p = people[pid]
     others = "".join(card(o) for k, o in people.items() if k != pid)
     th = MEMBER_THEME[pid]
-    out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {BIO[pid]} Dreaming Saints.', th, 2, og_image=f"https://dreamingsaints.com/media/team/og-{pid}.png", canon=f"https://dreamingsaints.com/team/{pid}/"),
+    out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {BIO.get(pid) or ", ".join(p["roles"]) + "."} Dreaming Saints.', th, 2, og_image=f"https://dreamingsaints.com/media/team/og-{pid}.png", canon=f"https://dreamingsaints.com/team/{pid}/"),
            f'<body class="t-team {th}{" has-steambg" if STEAM_LOOK.get(pid, {}).get("bg") else ""}">', bgvideo(pid), bar("team"), "<main>",
            '<section class="block first"><div class="wrap">',
            person(p), PORTFOLIO if pid == "stcost" else "",

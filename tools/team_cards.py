@@ -63,7 +63,7 @@ def wiki_card():
     print(out, os.path.getsize(out))
 
 
-imgs = json.load(open(os.path.join(HERE, "team_images.json")))
+imgs = json.load(open(os.path.join(HERE, "team_images.json"), encoding="utf-8"))
 for p in json.load(open(os.path.join(HERE, "team.json"), encoding="utf-8"))["people"]:
     person_card(p, imgs)
 wiki_card()
