@@ -2,3 +2,5 @@
 Thumbs.db
 desktop.ini
 tools/node_modules/
+tools/test-results/
+tools/playwright-report/
