@@ -59,7 +59,9 @@ test("a double click 400 ms apart selects the word and copies once", async ({ pa
   const x = b.x + 20, y = b.y + b.height / 2;
   await page.mouse.click(x, y);
   await page.waitForTimeout(400);
-  await page.mouse.click(x, y, { clickCount: 2 });
+  await page.mouse.move(x, y);
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.up({ clickCount: 2 });      // the second click of a double click: detail 2
   await page.waitForTimeout(500);
   expect((await writes(page)).length).toBe(1);
   expect(await page.evaluate(() => String(getSelection()).trim())).not.toBe("");
