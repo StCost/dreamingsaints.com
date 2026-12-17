@@ -723,7 +723,7 @@ TEAM_REDIRECT = """<!DOCTYPE html>
 <body><p><a href="/#team">The team is on the home page.</a></p></body></html>
 """
 
-MEMBER_THEME = {"stcost": "t-vapor", "sttaya": "t-cozy", "stgrikus": "t-neon"}
+from members import MEMBER_THEME, BIO, theme_of, description_of   # a member missing there still builds (members.py)
 
 # the engaged couple: each page carries a bar that links to the other
 PARTNER = {
@@ -745,19 +745,12 @@ def bgvideo(pid):
             f'<video autoplay muted loop playsinline poster="{poster}">{src}</video></div>')
 
 
-BIO = {   # one line each, used as the search and share description
-    "stcost": "Team lead and programmer of COLLAPSE MACHINE, Ball-Aqua and Whomers Ate My Lawn!",
-    "sttaya": "Makes the 3D art, animation and levels. Built the first 3D models for RISING BONEvR.",
-    "stgrikus": "Technical sound designer. Plays guitar since 2012 and studies how sound works in games.",
-}
-
-
 def member_page(pid):
     t, people = team_json()
     p = people[pid]
     others = "".join(card(o) for k, o in people.items() if k != pid)
-    th = MEMBER_THEME[pid]
-    out = [head(f'{p["name"]} · Dreaming Saints', f'{p["name"]}: {BIO.get(pid) or ", ".join(p["roles"]) + "."} Dreaming Saints.', th, 2, og_image=f"https://dreamingsaints.com/media/team/og-{pid}.png", canon=f"https://dreamingsaints.com/team/{pid}/"),
+    th = theme_of(pid)
+    out = [head(f'{p["name"]} · Dreaming Saints', f'{description_of(p, pid)} Dreaming Saints.', th, 2, og_image=f"https://dreamingsaints.com/media/team/og-{pid}.png", canon=f"https://dreamingsaints.com/team/{pid}/"),
            f'<body class="t-team {th}{" has-steambg" if STEAM_LOOK.get(pid, {}).get("bg") else ""}">', bgvideo(pid), bar("team"), "<main>",
            '<section class="block first"><div class="wrap">',
            person(p), PORTFOLIO if pid == "stcost" else "",
