@@ -40,6 +40,17 @@
   };
   const hidden = (h) => h.matches(".visually-hidden, .sr-only") || !h.getClientRects().length;
 
+  // a heading is a block as wide as its row: shrink it to what is seen, so only that takes clicks. One drawn
+  // as a plate (background, border or shadow) is already seen at its full width and stays as it is
+  const fit = (h) => {
+    const s = getComputedStyle(h);
+    if (s.backgroundImage !== "none" || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(s.backgroundColor) || s.boxShadow !== "none"
+      || ["Top", "Right", "Bottom", "Left"].some((e) => parseFloat(s[`border${e}Width`]) > 0)) return;
+    h.style.width = "fit-content"; h.style.maxWidth = "100%";
+    if (s.textAlign === "center") h.style.marginLeft = h.style.marginRight = "auto";
+    else if (s.textAlign === "right" || s.textAlign === "end") h.style.marginLeft = "auto";
+  };
+
   // the section headings: found when the page is idle (finding hidden headings needs a layout). A heading
   // inside a summary is left alone: a click there opens or closes its fold
   const markHeads = () => {
@@ -49,6 +60,7 @@
       const h = headingOf(t);
       if (!h || h.dataset.hl || h.closest("summary") || hidden(h)) continue;
       h.dataset.hl = t.id;
+      fit(h);
       h.classList.add("hl-head"); h.tabIndex = 0; h.setAttribute("aria-description", "Press Enter to copy the link to this section");
     }
   };

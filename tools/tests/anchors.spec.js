@@ -115,6 +115,26 @@ test("the script loads clean in <head> without defer", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("only the visible heading takes clicks, not the whole row", async ({ page }) => {
+  await open(page);
+  const h = page.locator("h2", { hasText: "Alpha" });
+  const box = await h.boundingBox(), text = await h.evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; });
+  expect(box.width).toBeLessThanOrEqual(text + 2);
+  await page.mouse.click(page.viewportSize().width - 20, box.y + box.height / 2);
+  expect(await writes(page)).toHaveLength(0);
+});
+
+test("a centred heading stays centred, and a heading drawn as a full-width plate keeps its width", async ({ page }) => {
+  await page.route(`${ORIGIN}/plates.html`, (r) => r.fulfill({ contentType: "text/html",
+    body: PAGE(false).replace("</style>", "#alpha h2{text-align:center}#beta h2{border-bottom:1px solid;}</style>") }));
+  await open(page, "plates.html");
+  const vw = page.viewportSize().width;
+  const a = await page.locator("#alpha h2").boundingBox();
+  expect(a.width).toBeLessThan(vw / 2 + 60);
+  expect(Math.abs(a.x + a.width / 2 - vw / 2)).toBeLessThanOrEqual(2);
+  expect((await page.locator("#beta h2").boundingBox()).width).toBeGreaterThan(vw - 40);
+});
+
 test("copies of the script in the other repos match this one", async () => {
   const dev = path.resolve(__dirname, "..", "..", "..");
   const names = ["ball-aqua-site", "rising-bonevr-site", "total-overdose-together-site", "whomers-ate-my-lawn-site",
