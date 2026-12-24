@@ -33,8 +33,9 @@ def main(argv):
         repo = os.path.join(DEV, rel.split("/")[0])
         print("updated", rel)
         if msg:
-            subprocess.run(["git", "-C", repo, "add", "--", rel.split("/", 1)[1]], check=True)
-            subprocess.run(["git", "-C", repo, "commit", "-q", "-m", msg], check=True)
+            path_in_repo = rel.split("/", 1)[1]
+            subprocess.run(["git", "-C", repo, "add", "--", path_in_repo], check=True)
+            subprocess.run(["git", "-C", repo, "commit", "-q", "-m", msg, "--", path_in_repo], check=True)   # only this file, never other staged work
 
 if __name__ == "__main__":
     main(sys.argv[1:])

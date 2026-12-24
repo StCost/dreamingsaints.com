@@ -39,7 +39,6 @@ const open = async (page, file = "page.html") => {
   await page.goto(`${ORIGIN}/${file}`);
   await expect(page.locator("h2.hl-head").first()).toBeVisible({ timeout: 6000 });
 };
-const tipText = (page) => page.locator(".hl-tip").textContent();
 const writes = (page) => page.evaluate(() => window.__w);
 
 test("a tap copies the section link inside the tap itself", async ({ page }) => {

@@ -1,7 +1,7 @@
-# Share pictures (og:image, 1200x630 PNG) for the game pages and the team pages.
-#   python tools/og_cards.py        -> <game>-site/media/p/<slug>/og.png and media/og.png here
+# Share pictures (og:image, 1200x630 PNG) for the game pages (the team pages' cards come from tools/team_cards.py).
+#   python tools/og_cards.py        -> <game>-site/media/p/<slug>/og.png
 # Game card: the page background (or the first screenshot) with the Steam header capsule, or the
-# transparent logo, in the middle. Team card: the night sky wallpaper (blog post #137).
+# transparent logo, in the middle.
 import os
 from PIL import Image, ImageEnhance, ImageFilter
 
@@ -47,6 +47,3 @@ def game_card(slug):
 
 for g in GAMES:
     game_card(g)
-team = os.path.join(DEV, "dreamingsaints.com", "media", "og.png")
-cover(Image.open(os.path.join(DEV, "dreamingsaints-blog", "posts", "137", "dreaming-saints-1920x1080.png")).convert("RGB"), W, H).save(team, optimize=True)
-print(team, os.path.getsize(team))

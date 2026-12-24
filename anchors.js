@@ -39,28 +39,40 @@
     return t.querySelector(":scope > summary");          // a fold named by its summary alone
   };
   const hidden = (h) => h.matches(".visually-hidden, .sr-only") || !h.getClientRects().length;
+  const dec = (s) => { try { return decodeURIComponent(s); } catch (_) { return s; } };   // a broken % escape stays as typed
 
   // a heading is a block as wide as its row: shrink it to what is seen, so only that takes clicks. One drawn
-  // as a plate (background, border or shadow) is already seen at its full width and stays as it is
-  const fit = (h) => {
+  // as a plate (background, border or shadow) is already seen at its full width and stays as it is.
+  // fitOf only reads ("none", "left", "center" or "right"); fit writes, so a page's reads all come before its writes
+  const fitOf = (h) => {
     const s = getComputedStyle(h);
     if (s.backgroundImage !== "none" || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(s.backgroundColor) || s.boxShadow !== "none"
-      || ["Top", "Right", "Bottom", "Left"].some((e) => parseFloat(s[`border${e}Width`]) > 0)) return;
+      || ["Top", "Right", "Bottom", "Left"].some((e) => parseFloat(s[`border${e}Width`]) > 0)) return "none";
+    return s.textAlign === "center" ? "center" : s.textAlign === "right" || s.textAlign === "end" ? "right" : "left";
+  };
+  const fit = (h, how) => {
+    if (how === "none") return;
     h.style.width = "fit-content"; h.style.maxWidth = "100%";
-    if (s.textAlign === "center") h.style.marginLeft = h.style.marginRight = "auto";
-    else if (s.textAlign === "right" || s.textAlign === "end") h.style.marginLeft = "auto";
+    if (how === "center") h.style.marginLeft = h.style.marginRight = "auto";
+    else if (how === "right") h.style.marginLeft = "auto";
   };
 
   // the section headings: found when the page is idle (finding hidden headings needs a layout). A heading
-  // inside a summary is left alone: a click there opens or closes its fold
+  // inside a summary is left alone: a click there opens or closes its fold.
+  // Two passes: every layout read first, then every write (a read after a write would force a new layout each time)
   const markHeads = () => {
+    const plan = new Map();                                                 // heading -> [section id, fit]
     for (const t of document.querySelectorAll(TARGETS)) {
       if (/-title$/.test(t.id)) continue;                                   // aria label targets, not sections
-      if (/^H[23]$/.test(t.tagName) && t.parentElement.closest(TARGETS)?.id && !/-title$/.test(t.parentElement.closest(TARGETS).id)) continue;
+      const outer = /^H[23]$/.test(t.tagName) && t.parentElement.closest(TARGETS);
+      if (outer && outer.id && !/-title$/.test(outer.id)) continue;
       const h = headingOf(t);
-      if (!h || h.dataset.hl || h.closest("summary") || hidden(h)) continue;
-      h.dataset.hl = t.id;
-      fit(h);
+      if (!h || h.dataset.hl || plan.has(h) || h.closest("summary") || hidden(h)) continue;
+      plan.set(h, [t.id, fitOf(h)]);
+    }
+    for (const [h, [id, how]] of plan) {
+      h.dataset.hl = id;
+      fit(h, how);
       h.classList.add("hl-head"); h.tabIndex = 0; h.setAttribute("aria-description", "Press Enter to copy the link to this section");
     }
   };
@@ -82,7 +94,7 @@
     document.documentElement.style.setProperty("--hl-off", Math.round(bottom) + "px");
   };
   const target = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = dec(location.hash.slice(1));
     return id ? document.getElementById(id) : null;
   };
   const go = (el, smooth) => {
@@ -150,9 +162,10 @@
       return;
     }
     const l = e.target.closest('a[href^="#"]');            // any other link to a section on this page
-    if (l && l.getAttribute("href").length > 1 && !e.defaultPrevented) {
-      const el = document.getElementById(decodeURIComponent(l.getAttribute("href").slice(1)));
-      if (el) { e.preventDefault(); history.pushState(null, "", l.getAttribute("href")); go(el, true); }
+    const href = l && l.getAttribute("href");
+    if (l && href.length > 1 && !e.defaultPrevented) {
+      const el = document.getElementById(dec(href.slice(1)));
+      if (el) { e.preventDefault(); history.pushState(null, "", href); go(el, true); }
     }
   });
   addEventListener("hashchange", () => go(target(), true));
@@ -165,7 +178,8 @@
     let follow = true;
     const stop = () => { follow = false; ro.disconnect(); };
     const ro = new ResizeObserver(() => { if (follow) land(); });
-    ro.observe(document.body);
+    if (document.body) ro.observe(document.body);
+    else addEventListener("DOMContentLoaded", () => { if (follow) { land(); ro.observe(document.body); } }, { once: true });   // loaded in <head> without defer
     for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, stop, { once: true, passive: true });
     setTimeout(stop, 4000);
     addEventListener("load", () => setTimeout(() => follow && land(), 60), { once: true });

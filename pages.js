@@ -77,11 +77,12 @@ for (const a of document.querySelectorAll("[data-release]")) {
 
 // designed tooltips stay on screen: shift a tip sideways when it would run past an edge
 (() => {
+  const edgeShift = (l, r, vw, pad) => Math.max(pad - l, 0) - Math.max(r - (vw - pad), 0);   // how far to move [l, r] to fit
   const fit = (el) => requestAnimationFrame(() => {
     el.style.setProperty("--tip-shift", "0px");
     const w = parseFloat(getComputedStyle(el, "::after").width) || 0, r = el.getBoundingClientRect();
     const mid = r.left + r.width / 2, vw = document.documentElement.clientWidth, pad = 8;
-    const shift = Math.max(pad - (mid - w / 2), 0) - Math.max(mid + w / 2 - (vw - pad), 0);
+    const shift = edgeShift(mid - w / 2, mid + w / 2, vw, pad);
     el.style.setProperty("--tip-shift", shift + "px");
   });
   // pick popups (the "says" notes) get the same treatment, measured once they are shown
@@ -90,7 +91,7 @@ for (const a of document.querySelectorAll("[data-release]")) {
     pick.style.setProperty("--pop-shift", "0px");
     const r = pop.getBoundingClientRect(); if (!r.width) return;
     const vw = document.documentElement.clientWidth, pad = 8;
-    const shift = Math.max(pad - r.left, 0) - Math.max(r.right - (vw - pad), 0);
+    const shift = edgeShift(r.left, r.right, vw, pad);
     pick.style.setProperty("--pop-shift", shift + "px");
   });
   for (const ev of ["pointerenter", "focusin", "touchstart", "click"])
@@ -131,6 +132,7 @@ for (const a of document.querySelectorAll("[data-release]")) {
 
   let W = 0, H = 0, ps = [];
   const rnd = (a, b) => a + Math.random() * (b - a);
+  const wrap = (v, m) => ((v % m) + m) % m;                    // v folded into [0, m)
   const make = (y) => {
     const z = rnd(0.3, 1);                                     // depth: near particles are bigger, faster, move more
     return { x: rnd(0, W), y: y ?? rnd(0, H), z, vx: 0, vy: 0, s: rnd(0.6, 1) * z, c: Math.random() < 0.7 ? A : B,
@@ -148,6 +150,7 @@ for (const a of document.querySelectorAll("[data-release]")) {
   addEventListener("resize", size); size();
 
   const hero = document.querySelector(".hero .bgimg");
+  let heroT = "";
   const mouse = { x: -999, y: -999, ex: 0, ey: 0, on: false };
   addEventListener("pointermove", (e) => { if (!cursorFx()) return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; }, { passive: true });
   document.addEventListener("pointerleave", () => { mouse.on = false; mouse.x = mouse.y = -999; });
@@ -156,7 +159,10 @@ for (const a of document.querySelectorAll("[data-release]")) {
     ctx.clearRect(0, 0, W, H);
     const sy = scrollY, mx = mouse.on ? (mouse.x / W - 0.5) : 0, my = mouse.on ? (mouse.y / H - 0.5) : 0;
     mouse.ex += (mx - mouse.ex) * 0.05; mouse.ey += (my - mouse.ey) * 0.05;
-    if (hero && !still) hero.style.transform = `translate3d(${-mouse.ex * 16}px, ${sy * 0.35 - mouse.ey * 12}px, 0) scale(1.08)`;
+    if (hero && !still) {                                        // written only when it changes (mouse and page at rest)
+      const tr = `translate3d(${-mouse.ex * 16}px, ${sy * 0.35 - mouse.ey * 12}px, 0) scale(1.08)`;
+      if (tr !== heroT) hero.style.transform = heroT = tr;
+    }
     if (mouse.on) {                                              // soft light under the cursor
       const g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 160);
       g.addColorStop(0, A); g.addColorStop(1, "transparent");
@@ -172,14 +178,14 @@ for (const a of document.querySelectorAll("[data-release]")) {
       else { p.y += k * 0.08 * p.z; }
       // parallax: near particles shift more with scroll and the mouse
       let x = p.x - mouse.ex * 40 * p.z, y = p.y - (sy * 0.25 * p.z) % H - mouse.ey * 30 * p.z;
-      y = ((y % H) + H) % H; x = ((x % W) + W) % W;
+      y = wrap(y, H); x = wrap(x, W);
       // the cursor pushes particles aside
       if (mouse.on) {
         const dx = x - mouse.x, dy = y - mouse.y, d2 = dx * dx + dy * dy;
-        if (d2 < 14400 && d2 > 1) { const f = (1 - Math.sqrt(d2) / 120) * 0.9; p.vx += dx / Math.sqrt(d2) * f; p.vy += dy / Math.sqrt(d2) * f; }
+        if (d2 < 14400 && d2 > 1) { const d = Math.sqrt(d2), f = (1 - d / 120) * 0.9; p.vx += dx / d * f; p.vy += dy / d * f; }
       }
       p.x += p.vx; p.y += p.vy; p.vx *= 0.92; p.vy *= 0.92;
-      if (p.y < -40 || p.y > H + 40 || p.x < -40 || p.x > W + 40) { p.x = ((p.x % W) + W) % W; p.y = ((p.y % H) + H) % H; }
+      if (p.y < -40 || p.y > H + 40 || p.x < -40 || p.x > W + 40) { p.x = wrap(p.x, W); p.y = wrap(p.y, H); }
       const tw = KIND === "star" || KIND === "firefly" ? 0.55 + 0.45 * Math.sin(t * 0.002 * p.sp + p.ph) : KIND === "ember" ? 0.6 + 0.4 * Math.sin(t * 0.006 + p.ph) : 1;
       const r = (KIND === "bubble" ? 7 : KIND === "dust" ? 1.6 : 2.2) * (0.5 + p.s);
       ctx.globalAlpha = (KIND === "bubble" ? 0.55 : 0.75) * tw * (0.35 + p.z * 0.65);

@@ -10,9 +10,7 @@ from fontTools.varLib import instancer
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "media", "fonts")
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
-# the unicode-range in the CSS must match this
-RANGES = [(0x20, 0x7E), (0xA0, 0xFF), (0x131, 0x131), (0x152, 0x153), (0x2013, 0x2014), (0x2018, 0x201E),
-          (0x2022, 0x2022), (0x2026, 0x2026), (0x2032, 0x2033), (0x2122, 0x2122), (0x2190, 0x2193)]
+from font_ranges import RANGES   # the unicode-range in the CSS must match this
 
 # output name -> (Google Fonts family query, style, weights to keep)
 FONTS = {

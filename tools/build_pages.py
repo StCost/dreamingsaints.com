@@ -1,8 +1,12 @@
 # Builds the game sites (one repo each, see REPO and SUB) and the team page (team/index.html).
 #   python tools/build_pages.py
 # Words come from the Steam pages and the old blog; team data from tools/team.json (tools/team_from_blog.py).
-import html, json, os, re, runpy
+import html, json, os, re, runpy, shutil
+from PIL import Image
+from font_ranges import css_range
+from members import theme_of, description_of   # a member missing there still builds (members.py)
 
+HERE = os.path.dirname(__file__)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 BLOG = "https://blog.dreamingsaints.com/"
 DISCORD = "https://discord.com/invite/xQwWSFDC8Y"
@@ -13,12 +17,8 @@ SUB = {  # page slug -> its own site (own repo, own subdomain), like mwt.dreamin
     "whomers-ate-my-lawn": "whomers", "rising-bonevr": "bonevr", "total-overdose-together": "tot",
 }
 URL = {s: f"https://{d}.dreamingsaints.com/" for s, d in SUB.items()}
-URL.update({"mwt": "https://mwt.dreamingsaints.com/", "team": "https://dreamingsaints.com/team/", "home": "https://dreamingsaints.com/"})
-REPO = {s: f"C:/Users/taisi/dev/{s}-site" for s in SUB}   # GitHub: StCost/<slug>-site
-NAV = [(l, URL[s], s) for l, s in (
-    ("NFS MW Together", "mwt"), ("COLLAPSE MACHINE 2D", "collapse-machine-2d"), ("Ball-Aqua", "ball-aqua"),
-    ("Total Overdose Together", "total-overdose-together"), ("Whomers", "whomers-ate-my-lawn"),
-    ("COLLAPSE MACHINE", "collapse-machine"), ("RISING BONEvR", "rising-bonevr"), ("Team", "team"))]
+URL["mwt"] = "https://mwt.dreamingsaints.com/"
+REPO = {s: os.path.normpath(os.path.join(ROOT, "..", f"{s}-site")) for s in SUB}   # sibling repos; GitHub: StCost/<slug>-site
 
 FONTS = {
     "t-cm": "family=Sora:wght@400;600",
@@ -34,13 +34,18 @@ FONTS = {
 }
 
 
+def blog_url(n):
+    """an old blog post by its number (or name), via the blog's own slug list"""
+    return BLOG + SLUGS[n] + "/"
+
+
 def post(n, title):
-    """a link to an old blog post by its number, via the blog's own slug list"""
-    return (n, title, BLOG + SLUGS[n] + "/")
+    """a link to an old blog post by its number"""
+    return (n, title, blog_url(n))
 
 
 SLUGS = {}  # filled from the live sitemap copy kept next to this script
-_sm = os.path.join(os.path.dirname(__file__), "blog_slugs.txt")
+_sm = os.path.join(HERE, "blog_slugs.txt")
 for line in open(_sm, encoding="utf-8"):
     slug = line.strip().rstrip("/").rsplit("/", 1)[-1]
     m = re.match(r"(\d+)(?:-|$)", slug)
@@ -60,8 +65,7 @@ def yt(vid, title, big=False):
 SELF_FONTS = {
     "t-tot": {"anton": ("Anton", 400), "barlow-400": ("Barlow", 400), "barlow-600": ("Barlow", 600), "barlow-700": ("Barlow", 700)},
 }
-FONT_RANGE = ("U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, "
-              "U+2032-2033, U+2122, U+2190-2193")   # the same ranges as tools/web_fonts.py
+FONT_RANGE = css_range()   # the same ranges as tools/web_fonts.py
 
 
 def font_links(theme, up):
@@ -98,7 +102,7 @@ def head(title, desc, theme, depth=1, preload="", og_image="", canon=""):
 </head>"""
 
 
-def bar(slug):
+def bar():
     return '<header class="bar"><div class="wrap"><a class="home" href="https://dreamingsaints.com/">Dreaming Saints</a></div></header>'
 
 
@@ -119,18 +123,25 @@ def section(title, inner, sid=None):
     return f'<section class="block" id="{E(sid or slug(title))}"><div class="wrap"><h2>{E(title)}</h2>{inner}</div></section>'
 
 
-_TEAM = {p["id"]: p for p in json.load(open(os.path.join(os.path.dirname(__file__), "team.json"), encoding="utf-8"))["people"]}
+with open(os.path.join(HERE, "team.json"), encoding="utf-8") as _f:
+    TEAM = json.load(_f)
+PEOPLE = {p["id"]: p for p in TEAM["people"]}
 
 
 def M(pid, role, tracks=()):
     """a studio member for a "Made by" / "Music by" card: their team page and Steam avatar"""
-    p = _TEAM[pid]
+    p = PEOPLE[pid]
     return (p["name"], f"https://dreamingsaints.com/team/{pid}/", p["avatar"], role, list(tracks))
 
 
 YT3 = lambda k: f"https://yt3.googleusercontent.com/{k}=s176-c-k-c0x00ffffff-no-rj"   # a YouTube channel picture
 YT_RGS = "https://www.youtube.com/@raunakgujralsongs9135"
 AVA_RGS = YT3("P-Vtd8qEpwOKgxSU4Dxmmvac9844lUIbBiQS8O3ToTANdkxCWUQgNIh4hNuNUAtCVXB92DVHN1A")
+
+
+def vid_grid(items):
+    """small videos with their titles"""
+    return '<div class="vids">' + "".join(f'<div class="vid">{yt(i, t)}<p>{t}</p></div>' for i, t in items) + "</div>"
 
 
 def makers(items):
@@ -148,17 +159,21 @@ def game_page(g):
     s = g["slug"]
     # a logo with lighter AVIF/WebP copies next to it (in the game's repo) is served as a <picture> and preloaded
     logo, preload = g.get("logo"), ""
-    light = [x for x in ("avif", "webp") if logo and os.path.exists(os.path.join(REPO[s], "media", "p", s, logo.rsplit(".", 1)[0] + "." + x))]
+    stem = logo.rsplit(".", 1)[0] if logo else ""
+    light = [x for x in ("avif", "webp") if logo and os.path.exists(os.path.join(REPO[s], "media", "p", s, stem + "." + x))]
     if light:
-        preload = f'  <link rel="preload" href="media/p/{s}/{logo.rsplit(".", 1)[0]}.{light[0]}" as="image" type="image/{light[0]}" fetchpriority="high">\n'
-    out = [head(f'{g["name"]} · Dreaming Saints', g["desc"], g["theme"], 0, preload, f"https://{SUB[s]}.dreamingsaints.com/media/p/{s}/og.png"), f'<body class="{g["theme"]}">', bar(s), "<main>"]
+        preload = f'  <link rel="preload" href="media/p/{s}/{stem}.{light[0]}" as="image" type="image/{light[0]}" fetchpriority="high">\n'
+    out = [head(f'{g["name"]} · Dreaming Saints', g["desc"], g["theme"], 0, preload, f"https://{SUB[s]}.dreamingsaints.com/media/p/{s}/og.png"), f'<body class="{g["theme"]}">', bar(), "<main>"]
     # hero
     bg = f'<img class="bgimg" src="media/p/{s}/{g["bg"]}" alt="" fetchpriority="high">' if g.get("bg") else ""
+    if logo:   # its real size: the page keeps the logo's space while it loads (the css still sets the shown size)
+        with Image.open(os.path.join(REPO[s], "media", "p", s, logo)) as im:
+            size = f' width="{im.width}" height="{im.height}"'
     if light:
-        srcs = "".join(f'<source srcset="media/p/{s}/{logo.rsplit(".", 1)[0]}.{x}" type="image/{x}">' for x in light)
-        title = f'<h1><picture>{srcs}<img class="logo" src="media/p/{s}/{logo}" alt="{E(g["name"])}" fetchpriority="high"></picture></h1>'
+        srcs = "".join(f'<source srcset="media/p/{s}/{stem}.{x}" type="image/{x}">' for x in light)
+        title = f'<h1><picture>{srcs}<img class="logo" src="media/p/{s}/{logo}" alt="{E(g["name"])}"{size} fetchpriority="high"></picture></h1>'
     elif logo:
-        title = f'<h1><img class="logo" src="media/p/{s}/{logo}" alt="{E(g["name"])}"></h1>'
+        title = f'<h1><img class="logo" src="media/p/{s}/{logo}" alt="{E(g["name"])}"{size}></h1>'
     else:
         title = f'<h1>{E(g["name"])}</h1>'
     btns = "".join(f'<a class="btn{" main" if i == 0 else ""}" href="{E(u)}">{E(l)}</a>' for i, (l, u) in enumerate(g["buttons"]))
@@ -197,8 +212,7 @@ def game_page(g):
         out.append(section(t, inner))
     # more videos
     if g.get("videos"):
-        v = "".join(f'<div class="vid">{yt(i, t)}<p>{t}</p></div>' for i, t in g["videos"])
-        out.append(section(g.get("videos_title", "Videos"), f'<div class="vids">{v}</div>', "videos"))
+        out.append(section(g.get("videos_title", "Videos"), vid_grid(g["videos"]), "videos"))
     # facts and tags
     facts = "".join(f"<div><dt>{E(k)}</dt><dd>{v}</dd></div>" for k, v in g["facts"])
     tags = "".join(f"<li>{E(t)}</li>" for t in g.get("tags", []))
@@ -249,25 +263,25 @@ GAMES = [
       (["My dream game, one I have never seen anywhere. A planet being settled by androids and people, growing so fast that parts of it already fall apart. Someone raids what is left. That's you."], "StCost"),
     ],
     extra=[
-      ("Emporia", '<div class="cols"><div class="panel"><h3 class="h">How it should feel</h3>' + ul([
+      ("Emporia", '<div class="cols"><div class="panel"><h3>How it should feel</h3>' + ul([
           "Old, familiar things, rebuilt to run on electricity.",
           "Things you wear or decorate with never run out. What you find is yours.",
           "Guns, medicine and gadgets wear out. Then you find new ones.",
           "The surface is almost safe. Underground is creepy. The sky belongs to the rich.",
           "Every vehicle has a weak spot. Hit it and the doors open.",
           "As little UI as possible. Fun over realism."]) +
-        '</div><div class="panel"><h3 class="h">Who lives there</h3>' + ul([
+        '</div><div class="panel"><h3>Who lives there</h3>' + ul([
           "<b>ORDER Industries</b>: androids and drones. “We extract light from dead stars.”",
           "<b>MORPHA Organics</b>: people grown in gene farms. “We grow humanity from seed.”",
           "<b>Ratkind</b>: rat people left behind by the labs. “Forgotten, never broken.”",
           "<b>XENOFLORA</b>: the planet itself. “This planet remembers. And it will resist.”"]) +
-        f'<p class="muted" style="margin-top:12px">More in <a href="{BLOG}{SLUGS[2]}/">the lore post</a> and <a href="{BLOG}{SLUGS[135]}/">the factions</a>.</p></div></div>'),
+        f'<p class="muted" style="margin-top:12px">More in <a href="{blog_url(2)}">the lore post</a> and <a href="{blog_url(135)}">the factions</a>.</p></div></div>'),
       ("Inspired by", '<div class="panel">' + ul([
           "HELLDIVERS 2 for how it moves", "Mad Max and The Long Drive for the long drives",
           "BONEWORKS for doing things your own way", "Fallout and Skyrim for picking up everything",
           "Subnautica for a world that fights back", "Half-Life for never leaving the story",
           "Valheim, Kenshi, NieR: Automata, Generation Zero and more"]) +
-        f'<p class="muted" style="margin-top:12px"><a href="{BLOG}{SLUGS[46]}/">COLLAPSE MACHINE is sci-fi Valheim</a></p></div>'),
+        f'<p class="muted" style="margin-top:12px"><a href="{blog_url(46)}">COLLAPSE MACHINE is sci-fi Valheim</a></p></div>'),
       ("Terminal OS and arcade", '<div class="cols"><div class="panel feat"><h3>A computer inside the game</h3><p>The menu is a little operating system with windows you drag around. '
         f'It runs in your browser too: <a href="{SOLIDOS}">open SolidOS</a>.</p></div>'
         '<div class="panel feat"><h3>Arcade games inside it</h3><p>Small games to play on the terminal, from space golf to an endless desert runner. '
@@ -295,7 +309,7 @@ GAMES = [
     ],
     posts=[post(34, "How COLLAPSE MACHINE came to be"), post(2, "Lore and world"), post(135, "Factions"),
            post(53, "Gameplay inspirations"), post(46, "COLLAPSE MACHINE is sci-fi Valheim"),
-           ("·", "Inter-Galactic Mass-Transit manual", BLOG + SLUGS["transit"] + "/"),
+           ("·", "Inter-Galactic Mass-Transit manual", blog_url("transit")),
            post(5, "Networked physics objects"), post(7, "Inventory icons on the fly"), post(9, "Spawning characters"),
            post(10, "The lightning barrel"), post(51, "Wheel trails"), post(103, "Picking a networking library"),
            post(63, "From the sound designer")],
@@ -363,10 +377,10 @@ GAMES = [
             [("Roll Model (feat. RGS)", "https://www.youtube.com/watch?v=i1aR18FLL_c")]),
            ("Oszlop", "", "", "Composer", [("A Bossa Nova das Bolas Redondas", "")])],
     extra=[
-      ("Seen by creators", '<div class="vids">' + "".join(f'<div class="vid">{yt(i, t)}<p>{t}</p></div>' for i, t in [
+      ("Seen by creators", vid_grid([
           ("ThKXZ1FEke0", "BVGamesCenter"), ("1fePJ59Xjzw", "chichuki"),
           ("FSZhA-9uikU", "cozy clicks"), ("GakylbZL30c", "ЮНІОРСЬКА ІГРОВА КІМНАТА"),
-          ("v4TZpe-XU5g", "miraduel. plays the main theme")]) + "</div>"),
+          ("v4TZpe-XU5g", "miraduel. plays the main theme")])),
     ],
     videos=[("GnVwJm3G59s", "Adventure"), ("KWeKCYlN3Mo", "Spin Dash"),
             ("TtqNIkhEeYQ", "Party Race"), ("q2tGz_MaAeg", "The balls"), ("GJ-0QLbm35E", "Then and now"),
@@ -376,7 +390,7 @@ GAMES = [
     tags=["3D Platformer", "Physics", "Online Co-Op", "Racing", "Level Editor", "Precision Platformer", "Collectathon", "Colorful", "Cute", "Party Game"],
     links=[
       ("Play", [("Free demo", STEAM(5011940), "Steam"), ("Full game", STEAM(4967660), "Wishlist on Steam"), ("Discord", DISCORD, "Playtests"),
-                ("Press kit", BLOG + SLUGS[96] + "/", "Trailer, screenshots, logos")]),
+                ("Press kit", blog_url(96), "Trailer, screenshots, logos")]),
       ("Channels", [("YouTube", "https://www.youtube.com/@DreamingSaints", ""), ("TikTok", "https://www.tiktok.com/@dreamingsaints", ""),
                     ("X", "https://x.com/DreamingSaints", ""), ("Instagram", "https://www.instagram.com/ball.aqua/", ""),
                     ("Bluesky", "https://bsky.app/profile/collapsemachine.bsky.social", ""),
@@ -490,7 +504,7 @@ def inline(parts):
 SWATCH = {"orange": "#ff8000", "tiffany": "#0abab5", "black": "#000", "purple": "#8e44ad", "ultramarine": "#120a8f"}
 
 
-_IM = os.path.join(os.path.dirname(__file__), "team_images.json")
+_IM = os.path.join(HERE, "team_images.json")
 LOCAL = json.load(open(_IM, encoding="utf-8")) if os.path.exists(_IM) else {}
 
 
@@ -500,23 +514,31 @@ def local(u):
 
 
 def studio_notes():
-    t = json.load(open(os.path.join(os.path.dirname(__file__), "team.json"), encoding="utf-8"))
-    return {(our_page(x.get("url")) or x.get("url")): (clean(x["says"]), "StCost") for x in t["studio"] if isinstance(x, dict) and x.get("says")}
+    return {(our_page(x.get("url")) or x.get("url")): (clean(x["says"]), "StCost") for x in TEAM["studio"] if isinstance(x, dict) and x.get("says")}
 
 
 STUDIO_NOTES = studio_notes()
 
 
+def top_src(t):
+    """Steam games: the wide header, logo uncropped"""
+    art = t.get("art") or ""
+    return art if "steamstatic" in art and "/apps/" in art else (t.get("img") or art)
+
+
+def is_icon(src):
+    return any(k in src for k in ("simpleicons", "favicon", ".ico", "logo", ".svg"))
+
+
 def pick(it, who):
     """a favourite: just its picture; the name, and the member's own note if any, show on hover or tap"""
     url = our_page(it.get("url")) or clean(it.get("url", ""))
-    art = it.get("art") or ""
-    src = art if "steamstatic" in art and "/apps/" in art else (it.get("img") or art)   # Steam games: the wide header, logo uncropped
+    src = top_src(it)
     name = it.get("title") or it["label"]
     says = clean(it.get("says", ""))
     if not says and url in STUDIO_NOTES:
         says, who = STUDIO_NOTES[url]
-    icon = any(k in src for k in ("simpleicons", "favicon", ".ico", "logo", ".svg"))
+    icon = is_icon(src)
     note = f'<span class="say"><b>{E(who)} says</b> {E(says)}</span>' if says else ""
     cls = "pick" + (" has-note" if says else "") + (" icon" if icon else "")
     href = f' href="{E(url)}"' if url else ' tabindex="0"'   # no url (the page is gone): picture and name stay, no link
@@ -525,7 +547,7 @@ def pick(it, who):
             f'<span class="pop">{title}{note}</span></li>')
 
 
-STEAM_CACHE = os.path.join(os.path.dirname(__file__), "steam_look.json")   # last good read, for builds without internet
+STEAM_CACHE = os.path.join(HERE, "steam_look.json")   # last good read, for builds without internet
 
 
 def steam_look(p):
@@ -691,18 +713,8 @@ PORTFOLIO = f"""<details class="person extra work" id="work" open>
   <p class="muted">StCost's day job is hired web work; today he is a team lead at <a href="https://theevenstar.net">The Evenstar</a>, a web agency. The games are Dreaming Saints, paid from his own wallet.</p>
   <p class="legend"><span class="paid">{ICON["paid"]} Commercial</span><span class="hobby">{ICON["hobby"]} Hobby</span><span class="study">{ICON["study"]} Study</span></p>
   <ol class="timeline">{"".join(work_row(*w) for w in WORK)}</ol>
-  <p class="links"><a href="{BLOG}{SLUGS[125]}/">Detailed blog post</a><a href="https://github.com/StCost">GitHub</a><a href="https://www.linkedin.com/in/stcost/">LinkedIn</a><a href="https://www.upwork.com/freelancers/~016cc48cc2ef9a2774">Upwork</a></p>
+  <p class="links"><a href="{blog_url(125)}">Detailed blog post</a><a href="https://github.com/StCost">GitHub</a><a href="https://www.linkedin.com/in/stcost/">LinkedIn</a><a href="https://www.upwork.com/freelancers/~016cc48cc2ef9a2774">Upwork</a></p>
 </details>"""
-
-
-def team_json():
-    t = json.load(open(os.path.join(os.path.dirname(__file__), "team.json"), encoding="utf-8"))
-    return t, {p["id"]: p for p in t["people"]}
-
-
-def top_src(t):
-    art = t.get("art") or ""
-    return art if "steamstatic" in art and "/apps/" in art else (t.get("img") or art)
 
 
 def card(p):
@@ -710,7 +722,7 @@ def card(p):
     frame = f'<img class="frame" src="{E(local(p["frame"]))}" alt="">' if p.get("frame") else ""
     roles = "".join(f"<li>{E(r)}</li>" for r in p["roles"])
     tools = {i["label"] for s in p["sections"] if s["label"] == "Tools" for i in s["items"]}
-    tops = "".join(f'<li{" class=icon" if any(k in top_src(t) for k in ("simpleicons", "favicon", ".ico", "logo", ".svg")) else ""}><img src="{E(local(top_src(t)))}" alt="{E(t.get("title") or t["label"])}" loading="lazy"></li>' for t in p["tops"] if t["label"] not in tools)
+    tops = "".join(f'<li{" class=icon" if is_icon(top_src(t)) else ""}><img src="{E(local(top_src(t)))}" alt="{E(t.get("title") or t["label"])}" loading="lazy"></li>' for t in p["tops"] if t["label"] not in tools)
     return (f'<a class="member" href="/team/{E(p["id"])}/"><span class="ava"><img src="{E(local(p["avatar"]))}" alt="">{frame}</span>'
             f'<span class="m-body"><b>{E(p["name"])}</b><ul class="roles">{roles}</ul><ul class="m-tops">{tops}</ul>'
             f'<span class="more">Open page →</span></span></a>')
@@ -723,8 +735,6 @@ TEAM_REDIRECT = """<!DOCTYPE html>
 <body><p><a href="/#team">The team is on the home page.</a></p></body></html>
 """
 
-from members import MEMBER_THEME, BIO, theme_of, description_of   # a member missing there still builds (members.py)
-
 # the engaged couple: each page carries a bar that links to the other
 PARTNER = {
     "stcost": '<a class="partner" href="/team/sttaya/"><span class="rings" aria-hidden="true"></span><span>Engaged to</span>'
@@ -732,6 +742,11 @@ PARTNER = {
     "sttaya": '<a class="partner" href="/team/stcost/"><span class="rings" aria-hidden="true"></span><span>Engaged to</span>'
               '<img src="/media/team/6cc36612457e.jpg" alt=""><b>StCost</b></a>',
 }
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
 
 
 def bgvideo(pid):
@@ -746,12 +761,11 @@ def bgvideo(pid):
 
 
 def member_page(pid):
-    t, people = team_json()
-    p = people[pid]
-    others = "".join(card(o) for k, o in people.items() if k != pid)
+    p = PEOPLE[pid]
+    others = "".join(card(o) for k, o in PEOPLE.items() if k != pid)
     th = theme_of(pid)
     out = [head(f'{p["name"]} · Dreaming Saints', f'{description_of(p, pid)} Dreaming Saints.', th, 2, og_image=f"https://dreamingsaints.com/media/team/og-{pid}.png", canon=f"https://dreamingsaints.com/team/{pid}/"),
-           f'<body class="t-team {th}{" has-steambg" if STEAM_LOOK.get(pid, {}).get("bg") else ""}">', bgvideo(pid), bar("team"), "<main>",
+           f'<body class="t-team {th}{" has-steambg" if STEAM_LOOK.get(pid, {}).get("bg") else ""}">', bgvideo(pid), bar(), "<main>",
            '<section class="block first"><div class="wrap">',
            person(p), PORTFOLIO if pid == "stcost" else "",
            f'<h2 class="also" id="team">Also in the team</h2><div class="members two">{others}</div>',
@@ -759,30 +773,32 @@ def member_page(pid):
     return "\n".join(out)
 
 
-import shutil
 # each game site gets its own cursor pair (drawn in media/cursors; CM2D uses the game's own)
 CURSOR_FILES = {th: (f"media/cursors/{n}.{x}", f"media/cursors/{n}-pt.{x}") for th, n, x in (
     ("t-aqua", "aqua", "svg"), ("t-cm", "cm", "svg"), ("t-cm2d", "cm2d", "png"),
     ("t-bone", "bone", "svg"), ("t-tot", "tot", "svg"), ("t-whom", "whom", "svg"))}
+SHARED = ("pages.css", "pages.js", "anchors.js", "media/mark-64.png", "media/fonts/LICENSES.txt")
+# the heading fonts in pages.css: each theme loads at most one of them, so its site gets only that file
+THEME_FONTS = {"t-cm": "3270", "t-cm2d": "3270", "t-aqua": "museo", "t-bone": "liberation"}
 for g in GAMES:   # each game is its own site: its repo gets the page, the shared css/js, fonts and a CNAME;
                   # its pictures live in that repo (media/p/<slug>)
     s, d = g["slug"], REPO[g["slug"]]
     os.makedirs(d, exist_ok=True)
     # cm2d.dreamingsaints.com/wiki/ is the CM2D wiki, written by the game repo's wiki-gen/generate.py.
     # This script only writes the files named here and never deletes anything: never touch wiki/.
-    open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n").write(game_page(g))
-    open(os.path.join(d, "CNAME"), "w", encoding="utf-8", newline="\n").write(f"{SUB[s]}.dreamingsaints.com\n")
-    for f in ("pages.css", "pages.js", "anchors.js", "media/mark-64.png", "media/fonts/LICENSES.txt",
-              "media/fonts/3270-latin.woff2", "media/fonts/liberation-latin.woff2", "media/fonts/museo-latin.woff2") + CURSOR_FILES[g["theme"]] +              tuple(f"media/fonts/{f}.woff2" for f in SELF_FONTS.get(g["theme"], ())):
+    write(os.path.join(d, "index.html"), game_page(g))
+    write(os.path.join(d, "CNAME"), f"{SUB[s]}.dreamingsaints.com\n")
+    own = tuple(f"media/fonts/{f}-latin.woff2" for f in [THEME_FONTS.get(g["theme"])] if f)
+    for f in SHARED + own + CURSOR_FILES[g["theme"]] + tuple(f"media/fonts/{f}.woff2" for f in SELF_FONTS.get(g["theme"], ())):
         assert not f.startswith("wiki/"), "wiki/ belongs to the game's wiki generator"
         os.makedirs(os.path.dirname(os.path.join(d, f)) or d, exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(d, f))
     print("wrote", d)
 os.makedirs(os.path.join(ROOT, "team"), exist_ok=True)
-open(os.path.join(ROOT, "team", "index.html"), "w", encoding="utf-8", newline="\n").write(TEAM_REDIRECT)
-STEAM_LOOK = {pid: steam_look(p) for pid, p in team_json()[1].items()}
-for pid in team_json()[1]:
+write(os.path.join(ROOT, "team", "index.html"), TEAM_REDIRECT)
+STEAM_LOOK = {pid: steam_look(p) for pid, p in PEOPLE.items()}
+for pid in PEOPLE:
     os.makedirs(os.path.join(ROOT, "team", pid), exist_ok=True)
-    open(os.path.join(ROOT, "team", pid, "index.html"), "w", encoding="utf-8", newline="\n").write(member_page(pid))
+    write(os.path.join(ROOT, "team", pid, "index.html"), member_page(pid))
 print("wrote team")
 runpy.run_path(os.path.join(ROOT, "tools", "inline_css.py"))   # the home page carries styles.css inline
