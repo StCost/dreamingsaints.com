@@ -13,7 +13,7 @@ for (const box of document.querySelectorAll(".shots")) {
     b.type = "button";
     b.setAttribute("aria-label", `Image ${i + 1} of ${count}`);
     b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(i); });
-    b.addEventListener("click", () => show(i === cur ? (i + 1) % count : i));
+    b.addEventListener("click", (e) => show(e.pointerType !== "mouse" && i === cur ? (i + 1) % count : i));
     lines.appendChild(b);
   }
   const edge = (cls, step, label) => {

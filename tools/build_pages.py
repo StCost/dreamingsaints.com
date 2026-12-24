@@ -21,11 +21,11 @@ URL["mwt"] = "https://mwt.dreamingsaints.com/"
 REPO = {s: os.path.normpath(os.path.join(ROOT, "..", f"{s}-site")) for s in SUB}   # sibling repos; GitHub: StCost/<slug>-site
 
 FONTS = {
-    "t-cm": "family=Sora:wght@400;600",
-    "t-cm2d": "family=Sora:wght@400;600",
+    "t-cm": None,   # self-hosted, see SELF_FONTS
+    "t-cm2d": None,   # self-hosted, see SELF_FONTS
     "t-aqua": "family=Nunito:wght@400;600;700&family=Sora:wght@400;600",
     "t-whom": "family=Pixelify+Sans:wght@500;700&family=Sora:wght@300;400;600",
-    "t-bone": "family=Sora:wght@400;600",
+    "t-bone": None,   # self-hosted, see SELF_FONTS
     "t-tot": None,   # self-hosted, see SELF_FONTS
     "t-vapor": "family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=VT323&family=Sora:wght@300;400;600",
     "t-cozy": "family=Patrick+Hand&family=Nunito:wght@400;600;700",
@@ -61,8 +61,10 @@ def yt(vid, title, big=False):
             f'<img src="https://i.ytimg.com/vi/{E(vid)}/{q}.jpg" alt="" loading="lazy"></button>')
 
 
-# themes whose fonts are served from the site itself (made by tools/web_fonts.py): file -> (family, weight)
+# themes whose fonts are served from the site itself (made by tools/web_fonts.py): file -> (family, weight or weights)
+SORA = {"sora": ("Sora", (400, 600))}
 SELF_FONTS = {
+    "t-cm": SORA, "t-cm2d": SORA, "t-bone": SORA,
     "t-tot": {"anton": ("Anton", 400), "barlow-400": ("Barlow", 400), "barlow-600": ("Barlow", 600), "barlow-700": ("Barlow", 700)},
 }
 FONT_RANGE = css_range()   # the same ranges as tools/web_fonts.py
@@ -75,7 +77,8 @@ def font_links(theme, up):
                 f'  <link href="https://fonts.googleapis.com/css2?{FONTS[theme]}&display=swap" rel="stylesheet">\n')
     faces = "".join(f'@font-face {{ font-family: "{fam}"; font-weight: {w}; font-display: swap; '
                     f'src: url("{up}media/fonts/{f}.woff2") format("woff2"); unicode-range: {FONT_RANGE}; }}\n'
-                    for f, (fam, w) in SELF_FONTS[theme].items())
+                    for f, (fam, ws) in SELF_FONTS[theme].items()
+                    for w in (ws if isinstance(ws, tuple) else (ws,)))
     return f"  <style>\n{faces}  </style>\n"
 
 
