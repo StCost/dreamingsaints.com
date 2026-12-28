@@ -787,7 +787,8 @@ for g in GAMES:   # each game is its own site: its repo gets the page, the share
     os.makedirs(d, exist_ok=True)
     # cm2d.dreamingsaints.com/wiki/ is the CM2D wiki, written by the game repo's wiki-gen/generate.py.
     # This script only writes the files named here and never deletes anything: never touch wiki/.
-    write(os.path.join(d, "index.html"), game_page(g))
+    if s != "collapse-machine":   # that page is written by hand in its repo (the new game, with its changelog/)
+        write(os.path.join(d, "index.html"), game_page(g))
     write(os.path.join(d, "CNAME"), f"{SUB[s]}.dreamingsaints.com\n")
     own = tuple(f"media/fonts/{f}-latin.woff2" for f in [THEME_FONTS.get(g["theme"])] if f)
     for f in SHARED + own + CURSOR_FILES[g["theme"]] + tuple(f"media/fonts/{f}.woff2" for f in SELF_FONTS.get(g["theme"], ())):
