@@ -239,7 +239,7 @@ def ul(items):
 
 
 STEAM = lambda a: f"https://store.steampowered.com/app/{a}/"
-SOLIDOS = "https://stcost.github.io/SolidOS/"
+NEW_GAME = BLOG + "139-collapse-machine-sneak-peek/"   # the post about the game made from scratch
 
 GAMES = [
   dict(
@@ -250,7 +250,7 @@ GAMES = [
     tagline="Tesla-punk co-op open-world immersive sim",
     desc="Scavenge, raid and survive a super-magnetic wasteland with friends.",
     lead="Scavenge, raid and survive a super-magnetic wasteland with friends. Hoard tesla-punk tech, dig through the ground, and live in a truck you can walk around inside while someone drives.",
-    buttons=[("Wishlist on Steam", STEAM(2980830)), ("Discord", DISCORD), ("Try the terminal OS", SOLIDOS)],
+    buttons=[("Wishlist on Steam", STEAM(2980830)), ("Discord", DISCORD), ("The new game", NEW_GAME)],
     video=("V0ruW2bT21U", "Cartography and driving"),
     features=[
       ("Open world", "Strange plants, wild animals, old factories to break into."),
@@ -285,10 +285,8 @@ GAMES = [
           "Subnautica for a world that fights back", "Half-Life for never leaving the story",
           "Valheim, Kenshi, NieR: Automata, Generation Zero and more"]) +
         f'<p class="muted" style="margin-top:12px"><a href="{blog_url(46)}">COLLAPSE MACHINE is sci-fi Valheim</a></p></div>'),
-      ("Terminal OS and arcade", '<div class="cols"><div class="panel feat"><h3>A computer inside the game</h3><p>The menu is a little operating system with windows you drag around. '
-        f'It runs in your browser too: <a href="{SOLIDOS}">open SolidOS</a>.</p></div>'
-        '<div class="panel feat"><h3>Arcade games inside it</h3><p>Small games to play on the terminal, from space golf to an endless desert runner. '
-        f'<a href="{SOLIDOS}?lang=english&amp;window=extras-games&amp;tab=games">Play them in the browser</a>.</p></div></div>'),
+      ("Terminal OS and arcade", '<div class="panel"><p>SolidOS, the terminal in the browser, is old and no longer updated. '
+        f'We are making a new game from scratch, on a new engine. <a href="{NEW_GAME}">See screenshots</a>.</p></div>'),
     ],
     videos=[("6j_ddb_y47g", "The ocean"), ("f9CM3gjkVMU", "The terminal OS"),
             ("3rK4aWTH0Lg", "Instant photo camera"), ("lI7sCN67doQ", "Trading terminal"), ("LQNONMtrfws", "Trading terminal in action"),
@@ -300,7 +298,7 @@ GAMES = [
     tags=["Open World", "Co-op", "PvE", "First-Person", "Shooter", "Sandbox", "Exploration", "Physics", "Atmospheric", "Stylized"],
     links=[
       ("Play and follow", [("Steam", STEAM(2980830), "Wishlist"), ("Discord", DISCORD, "Chat and playtests"),
-                           ("SolidOS", SOLIDOS, "The game's terminal in your browser"), ("What's in the game", SOLIDOS + "?window=changelog-content", "")]),
+                           ("Sneak peek", NEW_GAME, "The new game")]),
       ("Channels", [("YouTube", "https://www.youtube.com/@COLLAPSEMACHINE", ""), ("Reddit", "https://www.reddit.com/r/COLLAPSEMACHINE", ""),
                     ("Instagram", "https://www.instagram.com/collapsemachine", ""), ("Bluesky", "https://bsky.app/profile/collapsemachine.bsky.social", ""),
                     ("Forum thread", "https://discussions.unity.com/t/collapse-machine-a-tesla-punk-co-op-open-world-imm-sim-sci-fi-sandbox/1586558/5", "")]),
