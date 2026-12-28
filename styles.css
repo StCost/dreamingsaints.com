@@ -252,8 +252,6 @@ html { -webkit-tap-highlight-color: transparent; }
 
 /* each game card wears its game's cursors (mouse only) */
 @media (pointer: fine) {
-  .card:has(> .shots[data-game="cm2d"]) { cursor: url("media/cursors/cm2d.png") 0 0, auto; }
-  .card:has(> .shots[data-game="cm2d"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/cm2d-pt.png") 12 1, pointer !important; }
   .card:has(> .shots[data-game="aqua"]) { cursor: url("media/cursors/aqua.svg") 16 16, auto; }
   .card:has(> .shots[data-game="aqua"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/aqua-pt.svg") 16 16, pointer !important; }
   .card:has(> .shots[data-game="whomers"]) { cursor: url("media/cursors/whom.svg") 1 1, auto; }

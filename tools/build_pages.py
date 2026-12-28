@@ -655,8 +655,6 @@ WORK = [  # newest first: (years, kind, name, details html)
      '<p>Co-op for Total Overdose: two players in the same story, missions, enemies and cars. <a href="https://tot.dreamingsaints.com/">Site</a></p>'),
     ("2026", "hobby", "NFS Most Wanted Together",
      '<p>A co-op career mod for Need for Speed: Most Wanted (2005): free roam, races, Blacklist rivals and police chases with friends. <a href="https://mwt.dreamingsaints.com/">Site</a></p>'),
-    ("2026", "hobby", "COLLAPSE MACHINE 2D",
-     '<p>A co-op top-down convoy shooter on our own engine. <a href="https://cm2d.dreamingsaints.com/">Site</a></p>'),
     ("2026", "hobby", "Ball-Aqua",
      '<p>A tropical ball-rolling platformer with online co-op and a level editor. Free demo on Steam. <a href="https://ballaqua.dreamingsaints.com/">Site</a></p>'),
     ("2025", "hobby", "Whomers Ate My Lawn!",
@@ -670,7 +668,7 @@ WORK = [  # newest first: (years, kind, name, details html)
      "<p>Built from scratch: auth, organisations, teams, invites, CI/CD. Each ticket could pay money, time off or a gift.</p>"
      "<p class=stack>React, TypeScript, Stripe, Plaid, Vercel</p>"),
     ("2021–now", "hobby", "COLLAPSE MACHINE",
-     '<p>Our main game: a tesla-punk co-op open-world immersive sim. <a href="https://cm.dreamingsaints.com/">Site</a></p>'),
+     '<p>Our main game: co-op first-person, on the planet Emporia. A new version is in closed alpha. <a href="https://cm.dreamingsaints.com/">Site</a></p>'),
     ("2021", "hobby", "RISING BONEvR",
      '<p>A physics VR climb out of hell. My first proper game; free demo on Steam. <a href="https://bonevr.dreamingsaints.com/">Site</a></p>'),
     ("2021", "paid", "Atlassian gadgets",
