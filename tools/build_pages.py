@@ -782,6 +782,8 @@ THEME_FONTS = {"t-cm": "3270", "t-cm2d": "3270", "t-aqua": "museo", "t-bone": "l
 for g in GAMES:   # each game is its own site: its repo gets the page, the shared css/js, fonts and a CNAME;
                   # its pictures live in that repo (media/p/<slug>)
     s, d = g["slug"], REPO[g["slug"]]
+    if s == "collapse-machine-2d":   # that site and its repo are private and hidden (user, 29 Dec): never write it
+        continue
     os.makedirs(d, exist_ok=True)
     # collapsemachine2d.dreamingsaints.com/wiki/ is the CM2D wiki, written by the game repo's wiki-gen/generate.py.
     # This script only writes the files named here and never deletes anything: never touch wiki/.
