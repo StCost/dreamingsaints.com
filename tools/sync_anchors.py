@@ -7,7 +7,7 @@ import os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 DEV = os.path.dirname(SITE)
-COPIES = [r + "/anchors.js" for r in ("ball-aqua-site", "rising-bonevr-site", "total-overdose-together-site",
+COPIES = [r + "/anchors.js" for r in ("ball-aqua-site", "dishonored-together-site", "rising-bonevr-site", "total-overdose-together-site",
           "whomers-ate-my-lawn-site", "collapse-machine-site", "collapse-machine-2d-site", "most-wanted-together-site")] \
          + ["dreamingsaints-blog/theme/anchors.js"]
 

@@ -188,6 +188,10 @@ body.t-whom main { background: rgba(19, 32, 15, .9); }
 .t-tot .block > .wrap > h2 { display: inline-block; padding: 4px 14px; background: linear-gradient(90deg, #ff9f00, #ffcc00); color: #1a1200; }
 .t-tot .panel, .t-tot .says, .t-tot .facts { border: 2px solid #ff9f00; }
 
+/* ---------- Dishonored Together: fog over a harbour city, lamp brass ---------- */
+.t-dh { --bg: #0d1214; --bg2: #141b1e; --panel: rgba(24, 31, 33, .94); --ink: #ece6da; --mute: #a9b0ad; --acc: #d2a45a; --acc2: #7fa8a3; --on-acc: #17110a; --line: rgba(210, 164, 90, .28); --r: 2px;
+  --hfont: "Cormorant Garamond", Georgia, serif; --bfont: "Sora", system-ui, sans-serif; }
+
 /* ---------- Team: the studio's night sky, gold and serif ---------- */
 .t-team { --bg: #030718; --bg2: #0b1230; --panel: rgba(8, 13, 38, .86); --ink: #eef1ff; --mute: #aab3d8; --acc: #f4d58d; --acc2: #7fe0d6; --on-acc: #1a1206; --line: rgba(244, 213, 141, .26);
   --hfont: "Cormorant Garamond", Georgia, serif; --bfont: "Sora", system-ui, sans-serif; }
@@ -409,6 +413,8 @@ canvas.fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; p
   .t-tot :is(a, button, summary, label, select, [role="button"], .yt) { cursor: url("media/cursors/tot-pt.svg") 16 16, pointer !important; }
   html:has(> body.t-whom) { cursor: url("media/cursors/whom.svg") 1 1, auto; }
   .t-whom :is(a, button, summary, label, select, [role="button"], .yt) { cursor: url("media/cursors/whom-pt.svg") 11 1, pointer !important; }
+  html:has(> body.t-dh) { cursor: url("media/cursors/dh.svg") 2 2, auto; }
+  .t-dh :is(a, button, summary, label, select, [role="button"], .yt) { cursor: url("media/cursors/dh-pt.svg") 16 16, pointer !important; }
   :is(.t-aqua, .t-cm, .t-cm2d, .t-bone, .t-tot, .t-whom) :is(input, textarea) { cursor: text; }
 }
 

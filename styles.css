@@ -264,4 +264,6 @@ html { -webkit-tap-highlight-color: transparent; }
   .card:has(> .shots[data-game="mwt"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/mwt-pt.svg") 2 2, pointer !important; }
   .card:has(> .shots[data-game="tot"]) { cursor: url("media/cursors/tot.svg") 16 16, auto; }
   .card:has(> .shots[data-game="tot"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/tot-pt.svg") 16 16, pointer !important; }
+  .card:has(> .shots[data-game="dh"]) { cursor: url("media/cursors/dh.svg") 2 2, auto; }
+  .card:has(> .shots[data-game="dh"]) :is(a, button, summary, [role="button"], .shots[data-href] img) { cursor: url("media/cursors/dh-pt.svg") 16 16, pointer !important; }
 }

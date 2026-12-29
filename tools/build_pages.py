@@ -14,7 +14,7 @@ E = lambda s: html.escape(str(s), quote=True)
 
 SUB = {  # page slug -> its own site (own repo, own subdomain), like mostwantedtogether.dreamingsaints.com
     "collapse-machine": "collapsemachine", "collapse-machine-2d": "collapsemachine2d", "ball-aqua": "ballaqua",
-    "whomers-ate-my-lawn": "whomers", "rising-bonevr": "bonevr", "total-overdose-together": "totaloverdosetogether",
+    "whomers-ate-my-lawn": "whomers", "rising-bonevr": "bonevr", "total-overdose-together": "totaloverdosetogether", "dishonored-together": "dishonoredtogether",
 }
 URL = {s: f"https://{d}.dreamingsaints.com/" for s, d in SUB.items()}
 URL["mwt"] = "https://mostwantedtogether.dreamingsaints.com/"
@@ -27,6 +27,7 @@ FONTS = {
     "t-whom": "family=Pixelify+Sans:wght@500;700&family=Sora:wght@300;400;600",
     "t-bone": None,   # self-hosted, see SELF_FONTS
     "t-tot": None,   # self-hosted, see SELF_FONTS
+    "t-dh": "family=Cormorant+Garamond:wght@500;600;700&family=Sora:wght@300;400;600",
     "t-vapor": "family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=VT323&family=Sora:wght@300;400;600",
     "t-cozy": "family=Patrick+Hand&family=Nunito:wght@400;600;700",
     "t-neon": "family=Share+Tech+Mono&family=Sora:wght@300;400;600",
@@ -461,6 +462,42 @@ GAMES = [
     links=[("Follow", [("Discord", DISCORD, ""), ("YouTube", "https://www.youtube.com/@DreamingSaints", "")]),
            ("Also by us", [("NFS Most Wanted Together", URL["mwt"], "Co-op for NFS Most Wanted")])],
   ),
+  dict(
+    slug="dishonored-together", theme="t-dh", name="Dishonored Together", bg="bg.jpg", shots=4,
+    team=[M("stcost", "Reverse engineering, netcode")],
+    status="Mod · closed alpha",
+    tagline="Co-op for Dishonored",
+    desc="Two-player online co-op mod for Dishonored: Definitive Edition, in closed alpha testing.",
+    lead="Online co-op for two players in Dishonored: Definitive Edition. The host plays the story and the second player joins as a second Corvo. The mod is in closed alpha testing and there is no public download yet.",
+    buttons=[("Discord", DISCORD)],
+    features_title="What is shared",
+    features=[
+      ("See each other", "Your partner is in your game as a second Corvo, with a marker."),
+      ("Story", "Level changes and the host's loads bring both players. Objectives and many mission events are shared."),
+      ("World", "Kills, knockouts, carried bodies, pickups, doors and alarms are shared."),
+      ("Bend Time", "Bend Time slows both players."),
+    ],
+    extra=[
+      ("Install", ul(["Close the game.",
+                      "Copy the mod files into the game's Binaries\\Win32 folder, next to Dishonored.exe.",
+                      "Start DisTogether.exe instead of the game, every time."])),
+      ("Play together", ul(["Host: start DisTogether.exe, choose Host a game, then start or continue a campaign.",
+                            "Join: start DisTogether.exe, choose Join a game, type the host's address and choose Start co-op.",
+                            "The joining player stays on the main menu until brought into the host's level. Joining or changing level takes from a few seconds to a few minutes."])),
+      ("When to join", ul(["From Coldridge Prison, the first mission, starting in the cell.",
+                           "The opening at Dunwall Tower is not tested in co-op."])),
+      ("Alpha testing", ul(["So far tested as two copies on one PC, mostly by scripted runs. No full playthrough by two people yet.",
+                            "Some scripted moments are separate for each player.",
+                            "Rare crashes and stuck states have been seen.",
+                            "The mod uses save slot 40. Other saves are not changed."])),
+    ],
+    facts=[("Status", "Closed alpha"), ("Players", "Two, each with their own copy of the game"), ("Game", "Dishonored: Definitive Edition, GOG version (tested with build 334700)"),
+           ("System", "Windows"), ("Connection", "Same network or a virtual network such as Hamachi, or the host forwards UDP port 47625"),
+           ("Mod build", "The same on both PCs")],
+    links=[("Follow", [("Discord", DISCORD, ""), ("YouTube", "https://www.youtube.com/@DreamingSaints", "")]),
+           ("Also by us", [("Total Overdose Together", URL["total-overdose-together"], "Co-op for Total Overdose"),
+                           ("NFS Most Wanted Together", URL["mwt"], "Co-op for NFS Most Wanted")])],
+  ),
 ]
 
 
@@ -775,7 +812,7 @@ def member_page(pid):
 # each game site gets its own cursor pair (drawn in media/cursors; CM2D uses the game's own)
 CURSOR_FILES = {th: (f"media/cursors/{n}.{x}", f"media/cursors/{n}-pt.{x}") for th, n, x in (
     ("t-aqua", "aqua", "svg"), ("t-cm", "cm", "svg"), ("t-cm2d", "cm2d", "png"),
-    ("t-bone", "bone", "svg"), ("t-tot", "tot", "svg"), ("t-whom", "whom", "svg"))}
+    ("t-bone", "bone", "svg"), ("t-tot", "tot", "svg"), ("t-whom", "whom", "svg"), ("t-dh", "dh", "svg"))}
 SHARED = ("pages.css", "pages.js", "anchors.js", "media/mark-64.png", "media/fonts/LICENSES.txt")
 # the heading fonts in pages.css: each theme loads at most one of them, so its site gets only that file
 THEME_FONTS = {"t-cm": "3270", "t-cm2d": "3270", "t-aqua": "museo", "t-bone": "liberation"}
