@@ -12,12 +12,12 @@ BLOG = "https://blog.dreamingsaints.com/"
 DISCORD = "https://discord.com/invite/xQwWSFDC8Y"
 E = lambda s: html.escape(str(s), quote=True)
 
-SUB = {  # page slug -> its own site (own repo, own subdomain), like mwt.dreamingsaints.com
-    "collapse-machine": "cm", "collapse-machine-2d": "cm2d", "ball-aqua": "ballaqua",
-    "whomers-ate-my-lawn": "whomers", "rising-bonevr": "bonevr", "total-overdose-together": "tot",
+SUB = {  # page slug -> its own site (own repo, own subdomain), like mostwantedtogether.dreamingsaints.com
+    "collapse-machine": "collapsemachine", "collapse-machine-2d": "collapsemachine2d", "ball-aqua": "ballaqua",
+    "whomers-ate-my-lawn": "whomers", "rising-bonevr": "bonevr", "total-overdose-together": "totaloverdosetogether",
 }
 URL = {s: f"https://{d}.dreamingsaints.com/" for s, d in SUB.items()}
-URL["mwt"] = "https://mwt.dreamingsaints.com/"
+URL["mwt"] = "https://mostwantedtogether.dreamingsaints.com/"
 REPO = {s: os.path.normpath(os.path.join(ROOT, "..", f"{s}-site")) for s in SUB}   # sibling repos; GitHub: StCost/<slug>-site
 
 FONTS = {
@@ -327,7 +327,7 @@ GAMES = [
     tagline="Co-op top-down convoy shooter",
     desc="Lead an armed convoy across worn-out alien planets with friends.",
     lead="Lead an armed convoy across worn-out alien planets, looking for loot, tech, power, or a way out. Built on our own engine.",
-    buttons=[("Wishlist on Steam", STEAM(5448880)), ("Wiki", "https://cm2d.dreamingsaints.com/wiki/"), ("Discord", DISCORD)],
+    buttons=[("Wishlist on Steam", STEAM(5448880)), ("Wiki", "https://collapsemachine2d.dreamingsaints.com/wiki/"), ("Discord", DISCORD)],
     features=[
       ("Armed trucks", "Drive heavy trucks between planets. Swap guns, shields and armor. Fight other drivers, dodge debris, get through storms and canyons."),
       ("Your crew", "Play as anyone in the crew. If you die, the rest keep going."),
@@ -341,7 +341,7 @@ GAMES = [
     facts=[("Status", "In development"), ("Players", "Solo or co-op"), ("Platform", "Windows, Steam")],
     tags=["Top-Down Shooter", "Vehicular Combat", "Pixel Graphics", "Co-op", "Post-apocalyptic", "PvE", "Sci-fi"],
     links=[
-      ("Play and follow", [("Steam", STEAM(5448880), "Wishlist"), ("Wiki", "https://cm2d.dreamingsaints.com/wiki/", ""), ("Discord", DISCORD, "")]),
+      ("Play and follow", [("Steam", STEAM(5448880), "Wishlist"), ("Wiki", "https://collapsemachine2d.dreamingsaints.com/wiki/", ""), ("Discord", DISCORD, "")]),
       ("Same world", [("COLLAPSE MACHINE", URL["collapse-machine"], "The first-person game")]),
     ],
   ),
@@ -652,9 +652,9 @@ WORK = [  # newest first: (years, kind, name, details html)
      "<li>The legacy borrower app and the underwriter tool kept running: AG Grid dashboards, SpreadJS, payment collection.</li></ul>"
      "<p class=stack>React, TypeScript, Vite, Module Federation, TanStack Query, Tailwind, Radix UI, i18next, Vitest, Playwright, AG Grid, GitHub Actions, AWS</p>"),
     ("2026", "hobby", "Total Overdose Together",
-     '<p>Co-op for Total Overdose: two players in the same story, missions, enemies and cars. <a href="https://tot.dreamingsaints.com/">Site</a></p>'),
+     '<p>Co-op for Total Overdose: two players in the same story, missions, enemies and cars. <a href="https://totaloverdosetogether.dreamingsaints.com/">Site</a></p>'),
     ("2026", "hobby", "NFS Most Wanted Together",
-     '<p>A co-op career mod for Need for Speed: Most Wanted (2005): free roam, races, Blacklist rivals and police chases with friends. <a href="https://mwt.dreamingsaints.com/">Site</a></p>'),
+     '<p>A co-op career mod for Need for Speed: Most Wanted (2005): free roam, races, Blacklist rivals and police chases with friends. <a href="https://mostwantedtogether.dreamingsaints.com/">Site</a></p>'),
     ("2026", "hobby", "Ball-Aqua",
      '<p>A tropical ball-rolling platformer with online co-op and a level editor. Free demo on Steam. <a href="https://ballaqua.dreamingsaints.com/">Site</a></p>'),
     ("2025", "hobby", "Whomers Ate My Lawn!",
@@ -668,7 +668,7 @@ WORK = [  # newest first: (years, kind, name, details html)
      "<p>Built from scratch: auth, organisations, teams, invites, CI/CD. Each ticket could pay money, time off or a gift.</p>"
      "<p class=stack>React, TypeScript, Stripe, Plaid, Vercel</p>"),
     ("2021–now", "hobby", "COLLAPSE MACHINE",
-     '<p>Our main game: co-op first-person, on the planet Emporia. A new version is in closed alpha. <a href="https://cm.dreamingsaints.com/">Site</a></p>'),
+     '<p>Our main game: co-op first-person, on the planet Emporia. A new version is in closed alpha. <a href="https://collapsemachine.dreamingsaints.com/">Site</a></p>'),
     ("2021", "hobby", "RISING BONEvR",
      '<p>A physics VR climb out of hell. My first proper game; free demo on Steam. <a href="https://bonevr.dreamingsaints.com/">Site</a></p>'),
     ("2021", "paid", "Atlassian gadgets",
@@ -783,7 +783,7 @@ for g in GAMES:   # each game is its own site: its repo gets the page, the share
                   # its pictures live in that repo (media/p/<slug>)
     s, d = g["slug"], REPO[g["slug"]]
     os.makedirs(d, exist_ok=True)
-    # cm2d.dreamingsaints.com/wiki/ is the CM2D wiki, written by the game repo's wiki-gen/generate.py.
+    # collapsemachine2d.dreamingsaints.com/wiki/ is the CM2D wiki, written by the game repo's wiki-gen/generate.py.
     # This script only writes the files named here and never deletes anything: never touch wiki/.
     if s != "collapse-machine":   # that page is written by hand in its repo (the new game, with its changelog/)
         write(os.path.join(d, "index.html"), game_page(g))
